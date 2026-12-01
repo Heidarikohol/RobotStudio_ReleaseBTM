@@ -69,7 +69,8 @@ Useful tags and branches:
 Option A: Visual Studio
 1. Open `RobotStudio_ReleaseBTM.sln`.
 2. Choose **Debug** and **Any CPU** in the toolbar.
-3. **Build → Build Solution** (Ctrl+Shift+B). The output is `bin\Debug\RobotStudio_ReleaseBTM.dll`.
+3. **Build → Build Solution** (Ctrl+Shift+B). This builds both add-ins:
+   `bin\Debug\RobotStudio_ReleaseBTM.dll` (v1) and `RobotStudio_PauseResume\bin\Debug\RobotStudio_PauseResume.dll` (v2).
 
 Option B: command line
 ```powershell
@@ -91,10 +92,12 @@ C:\Program Files (x86)\Common Files\ABB\RobotStudio\Addins\
 **Easiest:** open **PowerShell as Administrator** in the repository folder and run:
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\tools\Install-Addin.ps1                 # points RobotStudio at bin\Debug
+.\tools\Install-Addin.ps1                       # v1 Robot Control (Lock / Release), points at bin\Debug
+# .\tools\Install-Addin.ps1 -Addin PauseResume  # v2 Pause/Resume instead (removes v1), see PAUSE_RESUME.md
 # .\tools\Install-Addin.ps1 -Configuration Release
-# .\tools\Install-Addin.ps1 -Uninstall    # remove it again
+# .\tools\Install-Addin.ps1 -Uninstall          # remove both
 ```
+Only one of the two add-ins is installed at a time; the script removes the other one automatically.
 The script writes `RobotStudio_ReleaseBTM.rsaddin` with `autoLoad="true"` and a `<Path>` pointing to this
 clone's `bin\Debug` folder (the script validates against the SDK's `RobotStudioAddin.xsd`).
 

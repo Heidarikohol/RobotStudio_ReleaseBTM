@@ -139,3 +139,41 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - Added [USER_GUIDE.md](USER_GUIDE.md) (ribbon, domes, colors, Output message reference, FAQ) and `CHANGELOG.md`.
 - Backup: git tag **`v1.0.0`** and a GitHub **Release v1.0.0** with the built DLL/PDB/manifest attached.
   v1 sources in the repository root are frozen from here on; new work goes into the separate Pause/Resume add-in.
+
+---
+
+## 2026-12-01: Session 1, part 3 (v2 Pause/Resume add-in)
+
+### Step 21: Requirement
+- User: "make another one that when we press lock it remembers the location of the robot and when I release it
+  continues the rest".
+
+### Step 22: APIs checked in the installed SDK
+- `Simulator.PauseAsync` / `ResumeAsync`; `Rapid.Start(RegainMode, ExecutionMode)` (needs mastership + Auto);
+  `RegainMode.Regain`, `ExecutionMode.Continuous`, `StartResult.Ok`; `Mastership.Request(IMastershipResourceController)`
+  (implemented by `Controller`; the `Request(Rapid)` overload is obsolete); `Task.ProgramPointer` → `ProgramPosition`
+  (`Module`, `Routine`, `Range.Begin.Row`, where `Location` is a struct); `Mechanism.MechanismType`, `GetJointValues`.
+
+### Step 23: Implementation (`RobotStudio_PauseResume/`)
+- Separate project: own assembly name, namespace, ProjectGuid, assembly GUID, `ApplicationId`
+  (`com.mycompany.RobotStudio_PauseResume`), ribbon tab **Robot Pause/Resume**, and command IDs prefixed `PauseResume.`.
+- `AddinUtil.cs` and `RobotButtons.cs` copied from v1 (namespace changed; Output category "Robot Pause/Resume").
+  Dome positions use the same station attribute keys, so domes placed with v1 appear in v2.
+- `MotionLock.cs` (new logic): Lock **pauses** a running simulation, or stops RAPID outside the simulation and remembers
+  which controllers to continue; it records joint values and logs the program pointer. Release opens the gate, then
+  resumes the simulation or restarts RAPID with regain. If the simulation resumes while locked, it is paused again;
+  if it is stopped while locked, the "continue" memory is cleared with a warning.
+- `ControllerLink.cs`: `StopCheck.WasRunning`, `ResumeRapidAsync()`, `DescribeProgramPointerAsync()`. The watchdog
+  ignores RAPID while the simulation is active (a paused simulation *is* the hold; stopping RAPID there would break
+  continuing).
+- First compile: 1 error (`Location` is a struct) and 1 warning (obsolete mastership overload). Both fixed;
+  **0 warnings, 0 errors**. Built into `RobotStudio_PauseResume\bin\Debug`.
+- Project added to `RobotStudio_ReleaseBTM.sln`.
+
+### Step 24: Switching v1 ⇄ v2
+- `tools/Install-Addin.ps1 -Addin ReleaseBTM|PauseResume`: installs one and removes the other (both active would
+  both react to Play / Lock). Tested against a scratch folder (install v1 → switch to v2 → back to v1 → uninstall);
+  the v2 manifest validates against the SDK schema. The real Addins folder was **not** changed: v1 stays active
+  until the user switches.
+- Docs: [PAUSE_RESUME.md](PAUSE_RESUME.md) (comparison, switching, behaviour table, tests R1–R9, APIs, limitations),
+  CHANGELOG v2.0.0 (in testing), README, SETUP.

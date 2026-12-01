@@ -8,12 +8,22 @@ is shown in red.
 
 > Virtual simulation only. This is not a safety function and never connects to a physical robot.
 
+## Two add-ins in this repository
+
+| Add-in | Folder | Lock | Release | Status |
+|--------|--------|------|---------|--------|
+| **v1 Robot Control** | repository root | **Stops** the robot | Allows motion; nothing starts | ✅ Approved; backed up as [release v1.0.0](https://github.com/nheida1/RobotStudio_ReleaseBTM/releases/tag/v1.0.0) |
+| **v2 Robot Pause/Resume** | [`RobotStudio_PauseResume/`](RobotStudio_PauseResume) | **Pauses** the robot where it is and remembers it | **Continues the rest** of the program | 🔄 Built, waiting for your test: [docs/PAUSE_RESUME.md](docs/PAUSE_RESUME.md) |
+
+Install **one** at a time: `.\tools\Install-Addin.ps1 -Addin ReleaseBTM` or `-Addin PauseResume` (Administrator PowerShell).
+
 ## Documentation
 
 | Page | What's in it |
 |------|--------------|
 | **[docs/SETUP.md](docs/SETUP.md)** | **Step-by-step: new computer setup, install, connecting to RobotStudio, programming the robot and the add-in** |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Daily use: ribbon buttons, robot domes, colors, every Output message, FAQ |
+| **[docs/PAUSE_RESUME.md](docs/PAUSE_RESUME.md)** | **v2 add-in: Lock pauses and remembers, Release continues; switching v1/v2; tests** |
 | [CHANGELOG.md](CHANGELOG.md) | Versions and what changed |
 | [docs/TESTING.md](docs/TESTING.md) | Manual test checklist with expected Output messages |
 | [docs/DESIGN.md](docs/DESIGN.md) | Root-cause analysis, verified SDK APIs, architecture, limitations |
@@ -60,6 +70,11 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 21 | Test robot buttons (T11–T15 in [TESTING.md](docs/TESTING.md)): **approved by user** | ✅ |
 | 22 | Complete documentation: [USER_GUIDE.md](docs/USER_GUIDE.md), [CHANGELOG.md](CHANGELOG.md) | ✅ |
 | 23 | Back up v1: git tag `v1.0.0` + GitHub Release with the built DLL | ✅ |
+| 24 | v2 Pause/Resume add-in: separate project, own IDs / ApplicationId (`RobotStudio_PauseResume/`) | ✅ |
+| 25 | v2: Lock pauses (`Simulator.PauseAsync`) / stops RAPID keeping the pointer, and remembers the position | ✅ |
+| 26 | v2: Release continues (`Simulator.ResumeAsync` / `Rapid.Start(Regain)`); compiled with 0 warnings, 0 errors | ✅ |
+| 27 | Install script `-Addin ReleaseBTM\|PauseResume` (one at a time), v2 docs | ✅ |
+| 28 | Switch to v2 (Administrator: `.\tools\Install-Addin.ps1 -Addin PauseResume`) and run tests R1–R9 | 🙋 |
 
 ## Source layout
 
@@ -70,4 +85,5 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | `ControllerLink.cs` | Long-lived, non-blocking PC SDK connection per station virtual controller + RAPID watchdog |
 | `RobotButtons.cs` | Clickable Lock / Release domes on the robot (3D picking, saved in the station) |
 | `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
-| `tools/Install-Addin.ps1` | Installs / removes the add-in manifest for RobotStudio |
+| `tools/Install-Addin.ps1` | Installs v1 or v2 (one at a time) / removes the add-in manifest |
+| `RobotStudio_PauseResume/` | **v2** add-in: same structure; `MotionLock.cs` and `ControllerLink.cs` implement pause / continue |

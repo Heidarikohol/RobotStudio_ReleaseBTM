@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.0.0 (in testing): 2026-12-01 (Robot Pause/Resume, separate add-in)
+
+New add-in in `RobotStudio_PauseResume/`; v1 is unchanged. See [docs/PAUSE_RESUME.md](docs/PAUSE_RESUME.md).
+
+### Added
+- **Lock (Pause)**: pauses the simulation (`Simulator.PauseAsync`) so the robot holds exactly where it is; RAPID started
+  outside the simulation is stopped with its program pointer kept. Remembers joint values and shows the program pointer.
+- **Release (Continue)**: resumes the simulation (`Simulator.ResumeAsync`) or continues RAPID
+  (`Rapid.Start(Regain, Continuous)` with mastership) from where Lock held it.
+- Resuming the simulation from RobotStudio while locked is paused again; Play stays refused while locked.
+- "Moved while locked" warning if the robot was jogged during the lock.
+- Same default lock, colors and robot domes as v1 (dome positions shared with v1).
+- `tools/Install-Addin.ps1 -Addin ReleaseBTM|PauseResume` switches between v1 and v2 (only one installed at a time).
+
 ## v1.0.0: 2026-12-01 (Robot Control: Lock / Release)
 
 First complete version, confirmed working by the user in RobotStudio 2025.5 (station `test_v3`, GoFa CRB 15000).
