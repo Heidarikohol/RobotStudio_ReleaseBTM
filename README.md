@@ -54,7 +54,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 17 | Setup guide for a new computer + connecting + programming ([SETUP.md](docs/SETUP.md)) | ✅ |
 | 18 | `tools/Install-Addin.ps1` (manifest validated against the SDK schema) and portable F5 paths | ✅ |
 | 19 | Clickable Lock / Release buttons on the robot wrist in the 3D view (`RobotButtons.cs`) | ✅ |
-| 20 | Deploy robot-button build: waiting for RobotStudio to be closed | 🙋 |
+| 20 | Deploy robot-button build into `bin\Debug` (0 warnings, 0 errors; `RobotButtons` verified in the DLL) | ✅ |
 | 21 | Test robot buttons (T11–T15 in [TESTING.md](docs/TESTING.md)) | 🙋 |
 
 ## Source layout

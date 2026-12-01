@@ -128,3 +128,8 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - Added `System.Windows.Forms` reference (`GraphicControl` is a WinForms control).
 - RobotStudio was open with `test_v3`, so the build went to a scratch folder. Deploying to `bin\Debug` waits for
   RobotStudio to close.
+
+### Step 19: Deployed robot-button build
+- RobotStudio was closed by the user. Built into `bin\Debug` (11:40, 44,544 bytes): 0 warnings, 0 errors.
+  Reflection confirms `RobotButtons` and `RobotButtonKind` are in the DLL.
+- **Next:** user tests T11–T15 (place the domes on the gray wrist buttons, save the station).
