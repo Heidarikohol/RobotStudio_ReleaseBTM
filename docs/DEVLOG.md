@@ -95,3 +95,36 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
   Reflection confirms it contains `MotionLock`, `ControllerLink`, `AddinUtil`, `StopCheck` and `LockState`.
 - The installed manifest in `Common Files\ABB\RobotStudio\Addins` is unchanged and points to this DLL.
 - **Next:** manual tests T1–T10 in RobotStudio.
+
+### Step 15b: User test
+- User reported: **"it is working"** (default lock, Lock/Release, Play blocked).
+
+---
+
+## 2026-12-01: Session 1, part 2 (setup guide + robot buttons)
+
+### Step 16: Setup guide
+- New page [SETUP.md](SETUP.md): requirements, installing RobotStudio / SDK / Visual Studio, cloning the private repo,
+  building, installing the manifest, first run, placing robot buttons, how the add-in connects to RobotStudio
+  (in-process; PC SDK `ConnectionType.RobotStudio` to station virtual controllers only), programming the robot
+  (targets → path → Synchronize to RAPID → Release → Play), the developer workflow (close RobotStudio → build → test →
+  commit), debugging (Attach to Process), rules for staying responsive, and troubleshooting.
+
+### Step 17: Portable install
+- `tools/Install-Addin.ps1`: writes the manifest (`autoLoad="true"`, `<Path>` = this clone's `bin\<Configuration>`)
+  to `Common Files\ABB\RobotStudio\Addins`, or removes it with `-Uninstall`. Tested against a scratch folder; the
+  generated manifest **validates against the SDK's `RobotStudioAddin.xsd`**. The real installed manifest was not touched.
+- `csproj`: F5 `StartArguments` now use `$(MSBuildProjectDirectory)` instead of a hard-coded `C:\Users\...` path.
+
+### Step 18: Robot buttons (`RobotButtons.cs`)
+- Request: make the two gray buttons on the GoFa wrist work as Lock and Release.
+- APIs checked in the SDK: `GraphicPicker.GraphicPick` (static), `GraphicPickEventArgs`, `SelectionModes.Part`,
+  `TemporaryGraphicCollection.DrawSphere`, `TemporaryGraphic.Pickable/Tag/Matrix`, `Mechanism.JointValuesChanged`,
+  `ProjectObject.Attributes`, `Matrix4.Inverse/MultiplyPoint`, `BoundingBox.Expand/Contains/Volume`.
+- Ribbon: new group **Robot Buttons** with *Set Lock Button*, *Set Release Button* (shown pressed while waiting for
+  the click), and *Remove Buttons*. The **Motion Control** group is unchanged.
+- First compile found 2 errors: `GraphicPick` is a **static** event (now subscribed once), and the `out` overload of
+  `GetBoundingBox` is obsolete (now uses `BoundingBox`). Second compile: **0 warnings, 0 errors**.
+- Added `System.Windows.Forms` reference (`GraphicControl` is a WinForms control).
+- RobotStudio was open with `test_v3`, so the build went to a scratch folder. Deploying to `bin\Debug` waits for
+  RobotStudio to close.

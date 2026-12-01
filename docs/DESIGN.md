@@ -125,7 +125,25 @@ does not block jogging. **It is not required for this design**; see section 6.
   SafeMove or any certified safety configuration, and it refuses to connect to any controller that is
   not a station virtual controller.
 
-## 7. Optional layer 3 (not implemented; needs your approval because it changes the station)
+## 7. Clickable buttons on the robot (RobotButtons.cs)
+
+Goal: use the gray buttons on the GoFa wrist in the 3D view as Lock / Release buttons.
+
+| Need | API (verified in the installed SDK) |
+|------|--------------------------------|
+| Know where the user clicked in 3D | `GraphicPicker.GraphicPick`, a **static** event: `GraphicPickEventArgs.PickedObject`, `PickedPosition` (world, metres), `PickedTemporaryGraphic`, `CancelSelection` |
+| Find the clicked robot link | Picking at `SelectionModes.Part` (set only while placing, then restored) → the link part; fallback: smallest link whose `GetBoundingBox(true)` contains the point |
+| Keep the spot on the link while the robot moves | Store the point in the link frame: `link.Transform.GlobalMatrix.Inverse().MultiplyPoint(p)`; world = `GlobalMatrix.MultiplyPoint(local)`, recomputed on `Mechanism.JointValuesChanged` |
+| Show a clickable dome | `GraphicControl.TemporaryGraphics.DrawSphere(...)` with `Pickable = true` and `Tag = Lock/Release`; red = Lock, green = Release |
+| Keep the spots after closing the station | `Station.Attributes` keys `RobotControl.LockButton` / `RobotControl.ReleaseButton` = `robot;link;x;y;z` (saved with the station file) |
+
+A click on a dome, or on the robot surface within 12 mm of it, calls the same `MotionLock.RequestLock()` /
+`RequestRelease()` as the ribbon, and cancels the normal robot selection for that click.
+
+The exact location of the gray buttons depends on the robot model. Instead of hard-coding coordinates,
+the user clicks each button once (*Set Lock Button* / *Set Release Button*). That works for any robot.
+
+## 8. Optional layer 3 (not implemented; needs your approval because it changes the station)
 A virtual input `diMotionPermission` (Access Level `All`) written by the add-in, plus a RAPID system
 module with an interrupt-based gate (`ISignalDI` → `StopMove`, connected from START/RESTART event
 routines). It would enforce the lock inside the controller even if the add-in is not loaded. It needs

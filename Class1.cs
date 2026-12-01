@@ -11,14 +11,17 @@ namespace RobotStudio_ReleaseBTM
     public class Class1
     {
         private static MotionLock _motionLock;
+        private static RobotButtons _robotButtons;
 
         public static void AddinMain()
         {
             try
             {
                 _motionLock = new MotionLock();
+                _robotButtons = new RobotButtons(_motionLock);
                 CreateRibbon();
                 _motionLock.Initialize();
+                _robotButtons.Initialize();
             }
             catch (Exception ex)
             {
@@ -50,6 +53,34 @@ namespace RobotStudio_ReleaseBTM
             releaseButton.ExecuteCommand += (sender, e) => _motionLock.RequestRelease();
             releaseButton.UpdateCommandUI += (sender, e) =>
                 e.Enabled = _motionLock.HasStation && !_motionLock.IsBusy && _motionLock.State != LockState.Released;
+
+            // Robot Buttons: clickable Lock / Release spots on the robot itself in the 3D view.
+            RibbonGroup robotGroup = new RibbonGroup("ReleaseBTM.RobotButtons", "Robot Buttons");
+            tab.Groups.Add(robotGroup);
+
+            AddPlacementButton(robotGroup, "ReleaseBTM.SetLockSpot", "Set Lock Button", RobotButtonKind.Lock);
+            AddPlacementButton(robotGroup, "ReleaseBTM.SetReleaseSpot", "Set Release Button", RobotButtonKind.Release);
+
+            CommandBarButton removeButton = new CommandBarButton("ReleaseBTM.RemoveSpots", "Remove Buttons");
+            removeButton.DefaultEnabled = true;
+            robotGroup.Controls.Add(removeButton);
+            robotGroup.SetControlLayout(removeButton, RibbonControlLayout.Small);
+            removeButton.ExecuteCommand += (sender, e) => _robotButtons.RemoveAll();
+            removeButton.UpdateCommandUI += (sender, e) => e.Enabled = _robotButtons.HasButtons;
+        }
+
+        private static void AddPlacementButton(RibbonGroup group, string id, string caption, RobotButtonKind kind)
+        {
+            CommandBarButton button = new CommandBarButton(id, caption);
+            button.DefaultEnabled = true;
+            group.Controls.Add(button);
+            group.SetControlLayout(button, RibbonControlLayout.Large);
+            button.ExecuteCommand += (sender, e) => _robotButtons.BeginPlacement(kind);
+            button.UpdateCommandUI += (sender, e) =>
+            {
+                e.Enabled = _robotButtons.HasStation;
+                e.Checked = _robotButtons.Placing == kind; // shown pressed while waiting for the click
+            };
         }
     }
 }

@@ -23,7 +23,7 @@
     <WarningLevel>4</WarningLevel>
     <StartAction>Program</StartAction>
     <StartProgram>$(MSBuildProgramFiles32)\ABB\RobotStudio 2025\Bin\RobotStudio.exe</StartProgram>
-    <StartArguments>/addin:"C:\Users\immer\source\repos\RobotStudio_ReleaseBTM\bin\Debug\RobotStudio_ReleaseBTM.rsaddin"</StartArguments>
+    <StartArguments>/addin:"$(MSBuildProjectDirectory)\bin\Debug\RobotStudio_ReleaseBTM.rsaddin"</StartArguments>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -34,7 +34,7 @@
     <WarningLevel>4</WarningLevel>
     <StartAction>Program</StartAction>
     <StartProgram>$(MSBuildProgramFiles32)\ABB\RobotStudio 2025\Bin\RobotStudio.exe</StartProgram>
-    <StartArguments>/addin:"C:\Users\immer\source\repos\RobotStudio_ReleaseBTM\bin\Release\RobotStudio_ReleaseBTM.rsaddin"</StartArguments>
+    <StartArguments>/addin:"$(MSBuildProjectDirectory)\bin\Release\RobotStudio_ReleaseBTM.rsaddin"</StartArguments>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="ABB.Robotics.Controllers.PC">
@@ -81,6 +81,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
@@ -88,6 +89,7 @@
     <Compile Include="Class1.cs" />
     <Compile Include="ControllerLink.cs" />
     <Compile Include="MotionLock.cs" />
+    <Compile Include="RobotButtons.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

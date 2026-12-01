@@ -28,6 +28,16 @@ If a step fails, copy the Output lines into the issue or chat; they include the 
 | T9 | Release, Play, then Lock and Release several times quickly | Buttons disable while an operation runs. Color always matches the last confirmed state. |
 | T10 | *(Expected limitation)* Jog the robot (Freehand or Jog joint) while locked | **Jogging still works**: it is not programmed motion. See DESIGN.md §6. |
 
+### Robot buttons (clickable domes on the wrist)
+
+| # | Action | Expected |
+|---|--------|----------|
+| T11 | **Set Lock Button**, then click a gray button on the wrist | The ribbon button shows pressed while waiting. A **red dome** appears at the click. Output: `LOCK button placed on '…' (…)`. The robot is **not** selected by that click. |
+| T12 | **Set Release Button**, then click the other gray button | A **green dome** appears there. |
+| T13 | Release with the ribbon, Play, and watch the domes | The domes **move with the wrist** during the simulation. |
+| T14 | Click the **red dome** while the robot moves | Same as **Lock Robot** (T5): the simulation stops and the robot turns red. Click the **green dome**: same as **Release Robot** (T3). |
+| T15 | Save the station, close it and reopen it | Output: `Robot buttons restored: LOCK, RELEASE.` Both domes are back in the same places. |
+
 ### Color legend
 - **Red**: locked, and the stop has been confirmed.
 - **Orange**: lock requested; the stop is not (yet) confirmed. Motion is still blocked. The Output window says why.
