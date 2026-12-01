@@ -133,3 +133,9 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - RobotStudio was closed by the user. Built into `bin\Debug` (11:40, 44,544 bytes): 0 warnings, 0 errors.
   Reflection confirms `RobotButtons` and `RobotButtonKind` are in the DLL.
 - **Next:** user tests T11–T15 (place the domes on the gray wrist buttons, save the station).
+
+### Step 20: v1 approved, documented, backed up
+- User: "I like this plugin now, save this". Robot buttons approved.
+- Added [USER_GUIDE.md](USER_GUIDE.md) (ribbon, domes, colors, Output message reference, FAQ) and `CHANGELOG.md`.
+- Backup: git tag **`v1.0.0`** and a GitHub **Release v1.0.0** with the built DLL/PDB/manifest attached.
+  v1 sources in the repository root are frozen from here on; new work goes into the separate Pause/Resume add-in.

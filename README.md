@@ -13,6 +13,8 @@ is shown in red.
 | Page | What's in it |
 |------|--------------|
 | **[docs/SETUP.md](docs/SETUP.md)** | **Step-by-step: new computer setup, install, connecting to RobotStudio, programming the robot and the add-in** |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Daily use: ribbon buttons, robot domes, colors, every Output message, FAQ |
+| [CHANGELOG.md](CHANGELOG.md) | Versions and what changed |
 | [docs/TESTING.md](docs/TESTING.md) | Manual test checklist with expected Output messages |
 | [docs/DESIGN.md](docs/DESIGN.md) | Root-cause analysis, verified SDK APIs, architecture, limitations |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | Step-by-step log of all work done |
@@ -55,7 +57,9 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 18 | `tools/Install-Addin.ps1` (manifest validated against the SDK schema) and portable F5 paths | ✅ |
 | 19 | Clickable Lock / Release buttons on the robot wrist in the 3D view (`RobotButtons.cs`) | ✅ |
 | 20 | Deploy robot-button build into `bin\Debug` (0 warnings, 0 errors; `RobotButtons` verified in the DLL) | ✅ |
-| 21 | Test robot buttons (T11–T15 in [TESTING.md](docs/TESTING.md)) | 🙋 |
+| 21 | Test robot buttons (T11–T15 in [TESTING.md](docs/TESTING.md)): **approved by user** | ✅ |
+| 22 | Complete documentation: [USER_GUIDE.md](docs/USER_GUIDE.md), [CHANGELOG.md](CHANGELOG.md) | ✅ |
+| 23 | Back up v1: git tag `v1.0.0` + GitHub Release with the built DLL | ✅ |
 
 ## Source layout
 

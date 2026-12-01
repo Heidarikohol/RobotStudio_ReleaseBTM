@@ -1,0 +1,26 @@
+# Changelog
+
+## v1.0.0: 2026-12-01 (Robot Control: Lock / Release)
+
+First complete version, confirmed working by the user in RobotStudio 2025.5 (station `test_v3`, GoFa CRB 15000).
+
+### Added
+- **Locked by default**: at add-in load and every time a station opens.
+- **Simulation gate**: Play is refused while locked (`Simulator.Starting` cancel).
+- **Lock** stops the simulation (`Simulator.StopAsync`) and confirms RAPID stopped before turning the robot red;
+  **orange** = lock not confirmed (reason in the Output window).
+- **RAPID watchdog**: RAPID started outside the simulation while locked is stopped again.
+- **Robot Buttons**: clickable red (Lock) / green (Release) domes placed on the robot itself (e.g. the gray buttons on
+  the GoFa wrist), following the robot and saved in the station.
+- `tools/Install-Addin.ps1` to install or remove the add-in manifest.
+- Documentation: SETUP, USER_GUIDE, TESTING, DESIGN, DEVLOG.
+
+### Fixed (compared to the original ChatGPT version)
+- RobotStudio froze and showed `C0040403: No response from controller. Timeout` when locking during a simulation:
+  blocking PC SDK calls on the GUI thread. Now all controller calls run in the background.
+- The robot was not locked at startup (no station-lifecycle handling).
+- Lock was only a one-time stop; Play still worked afterwards.
+- The robot's color could show "locked" without the stop being confirmed.
+
+## v0: original (tag `original-chatgpt-version`)
+- Ribbon tab with Lock Robot / Release Robot, red highlight, synchronous RAPID stop via `NetworkScanner`.

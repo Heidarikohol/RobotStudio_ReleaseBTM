@@ -1,0 +1,77 @@
+# User guide: Robot Control add-in (v1, Lock / Release)
+
+How to use the add-in day to day. For installation see [SETUP.md](SETUP.md).
+
+## The ribbon
+
+**Robot Control** tab:
+
+| Group | Button | What it does | Enabled when |
+|-------|--------|--------------|--------------|
+| Motion Control | **Lock Robot** | Blocks programmed motion. If the simulation is running, it is **stopped**. The robot turns red once the stop is confirmed. | Always, except while a lock is in progress |
+| Motion Control | **Release Robot** | Allows programmed motion again and removes the red color. **Nothing starts by itself**; press Play when you are ready. | A station is open and the robot is locked |
+| Robot Buttons | **Set Lock Button** | Next click on the robot places the red Lock dome there | A station is open |
+| Robot Buttons | **Set Release Button** | Next click on the robot places the green Release dome there | A station is open |
+| Robot Buttons | **Remove Buttons** | Deletes both domes (save the station afterwards) | Domes exist |
+
+The domes on the robot work exactly like the two Motion Control buttons: **red dome = Lock**,
+**green dome = Release**. They follow the robot, so you can click them while it moves.
+
+## Robot colors
+
+| Color | Meaning |
+|-------|---------|
+| **Red** | Locked. The simulation and RAPID are confirmed stopped; Play is refused. |
+| **Orange** | Lock requested but not (yet) confirmed. Motion is **still blocked**; the Output window says why. Press Lock Robot again to retry. |
+| Normal | Released. Programmed motion is allowed. |
+
+## Typical session
+
+1. Open the station. The robot is **red** (locked by default).
+2. Program or check your path (see SETUP.md §9).
+3. **Release Robot** (or the green dome), then **Play**.
+4. Need it to stop? **Lock Robot** (or the red dome). It stops and turns red, and Play stays blocked.
+5. **Release Robot**, then **Play**, to run again.
+
+## What the lock blocks, and what it does not
+
+| Blocked while locked | Not blocked |
+|----------------------|-------------|
+| Simulation **Play** (refused before it starts) | **Jogging**: Freehand, Jog joint/linear, virtual FlexPendant jog |
+| RAPID started from the **Controller** tab or the **virtual FlexPendant** (stopped again immediately) | Moving objects in the station layout |
+| | A physical robot (the add-in never connects to one) |
+
+This is a simulation convenience, **not a safety function**.
+
+## Output messages
+
+All messages are in the **Output** window, category **Robot Control**.
+
+| Message | Meaning / what to do |
+|---------|----------------------|
+| `Robot Control add-in loaded. Programmed motion is LOCKED by default.` | The add-in started with RobotStudio. |
+| `Station '…' is active: robot LOCKED by default (n virtual controller(s)).` | A station was opened and locked automatically. |
+| `Robot LOCKED (…). Confirmed: …` | Lock succeeded; the details list what was checked. |
+| `Lock NOT confirmed (…): …` | Robot is orange. Motion is blocked, but a stop could not be confirmed (reason given). Press Lock Robot again. |
+| `Robot RELEASED: programmed motion is permitted…` | Released; press Play to run. |
+| `Simulation start BLOCKED: the robot is locked…` | You pressed Play while locked. Release first. |
+| `RAPID start detected on '…' while the robot is LOCKED; RAPID was stopped.` | RAPID was started outside the simulation and was stopped again. |
+| `Connected to virtual controller '…' (RAPID …).` | The background connection to the virtual controller is ready. |
+| `Could not connect to virtual controller '…': …` | Wait until the controller is green, then press Lock Robot (it retries). |
+| `Virtual controller '…' started; connecting...` / `Disconnected from …` | The controller started, restarted or stopped; the add-in follows it automatically. |
+| `Busy: wait for the current lock operation to finish.` | A lock is still being confirmed (at most ~25 s). |
+| `LOCK/RELEASE button placed on '…' (…). Save the station to keep it.` | Dome placed; press Ctrl+S. |
+| `Robot buttons restored: …` | Domes loaded from the station file. |
+| `That is not part of a robot…` | While placing a dome you clicked something else; click the robot. |
+
+## FAQ
+
+**Does Release continue the program where Lock stopped it?** In v1, no: Lock *stops* the simulation, and
+Release never starts anything. If you want Lock to **pause** and Release to **continue the rest**, use the
+**Pause/Resume** add-in (v2): see [PAUSE_RESUME.md](PAUSE_RESUME.md).
+
+**I placed the domes but they're gone after reopening.** The positions are stored in the station; save the
+station (Ctrl+S) after placing them.
+
+**Can I use the domes on a different robot model?** Yes. Click wherever you want the buttons; the
+positions are stored relative to the robot link you clicked.
