@@ -48,3 +48,43 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - Wrote [DESIGN.md](DESIGN.md): default-locked state machine, `Simulator.Starting` gate,
   background controller link with a RAPID watchdog, color only after confirmation.
   No station, EIO or RAPID changes are required.
+
+### Step 8–11: Implementation
+- `Class1.cs`: same ribbon tab, group, button IDs and captions. Buttons now call `MotionLock`, and
+  `UpdateCommandUI` disables them while an operation runs (Release is also disabled when already released).
+- `MotionLock.cs`:
+  - The gate (`_motionAllowed`) is `false` from `AddinMain()` on, and again every time a station becomes active
+    (`Project.ActiveProjectChanged`); this fixes **Problem A**.
+  - `Simulator.Starting` → `e.Cancel = true` while locked: the **Play button is refused** (**Problem C**).
+    Backstop: `Simulator.StateChanged` → `StopAsync()` if a simulation runs while locked anyway.
+  - Lock sequence: close the gate → `await Simulator.StopAsync()` (10 s timeout) → confirm RAPID stopped on every
+    station controller in the background (25 s overall timeout) → **red** only if everything is confirmed, otherwise
+    **orange** plus the reason (**Problem D**). The GUI thread is never blocked (**Problem B**).
+  - Release only opens the gate and removes the highlight; it never starts anything.
+- `ControllerLink.cs`: one connection per station virtual controller, created when RobotStudio reports
+  `SystemState.Started`, dropped on stop, restart or station close. Connects by `RsIrc5Controller.SystemId`
+  (`ConnectionType.RobotStudio`) with a fallback to `NetworkScanner`, virtual controllers only, plus an `IsVirtual` guard.
+  `Rapid.ExecutionStatusChanged` acts as a watchdog: RAPID started outside the simulation while locked is stopped again.
+- `AddinUtil.cs`: `RobotStudioAPI.RunOnMainThread`-based helpers (`RunOnMain`, `await SwitchToMain()`) and
+  Output logging under category **Robot Control**.
+- Highlighting is unchanged: every `Mechanism` in the station, `Highlight(true, color)` / `Highlight(false, Color.Red)`.
+
+### Step 12: Compile
+- `csproj`: added the new files, added `System.Core` (LINQ), and fixed the `ABB.Robotics.Controllers.PC` HintPath to use
+  `$(MSBuildProgramFiles32)` like the other ABB references.
+- RobotStudio was **running** (opened while I was working; window "Gallery"), so the DLL in `bin\Debug` was locked.
+  I did **not** close it. Instead I compiled into a scratch folder: **Build succeeded, 0 warnings, 0 errors**. All new
+  types are present in the DLL.
+- After review: added a guard so the same station being re-activated does not re-lock a released robot, and the
+  `NetworkScanner` fallback for the connection.
+
+### Step 13: Manifest / DLL check
+- Installed manifest `C:\Program Files (x86)\Common Files\ABB\RobotStudio\Addins\RobotStudio_ReleaseBTM.rsaddin`:
+  `autoLoad="true"`, `<FileName>RobotStudio_ReleaseBTM.dll</FileName>`, `<Path>` = this project's `bin\Debug`,
+  `MinimumHostVersion 25.1` (host is 25.5 ✓), `Platform Any` (AnyCPU DLL in 64-bit RobotStudio ✓).
+  The entry point is still the default `AddinMain()` in `Class1` ✓.
+- Caveat: F5 in Visual Studio also passes `/addin:` with the project's own `.rsaddin`. With the same `ApplicationId`,
+  it may load twice. Start RobotStudio normally for testing.
+
+### Step 14: Test checklist
+- [TESTING.md](TESTING.md): T1–T10, expected Output messages, and the color legend.

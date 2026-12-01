@@ -9,6 +9,16 @@ other way is stopped. The robot is shown in red.
 
 - Design, root-cause analysis and limitations: [docs/DESIGN.md](docs/DESIGN.md)
 - Step-by-step work log: [docs/DEVLOG.md](docs/DEVLOG.md)
+- Manual test checklist: [docs/TESTING.md](docs/TESTING.md)
+
+## Source layout
+
+| File | Role |
+|------|------|
+| `Class1.cs` | Entry point `AddinMain()`: the **Robot Control** ribbon tab (IDs and captions unchanged) |
+| `MotionLock.cs` | Default-locked state machine, `Simulator.Starting` gate, station lifecycle, red/orange highlight |
+| `ControllerLink.cs` | Long-lived, non-blocking PC SDK connection per station virtual controller + RAPID watchdog |
+| `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
 
 ## Progress
 
@@ -23,14 +33,15 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 5 | Back up original code (local copy + git tag `original-chatgpt-version`) | ✅ |
 | 6 | Put project under git and push to a private GitHub repo | ✅ |
 | 7 | Write the design / implementation plan | ✅ |
-| 8 | Implement default-locked state machine + station lifecycle (Problem A) | ⬜ |
-| 9 | Implement simulation gate `Simulator.Starting` cancel (Problem C) | ⬜ |
-| 10 | Implement non-blocking controller link + RAPID watchdog (Problems B, C) | ⬜ |
-| 11 | Implement confirmed color states red / orange / none (Problem D) | ⬜ |
-| 12 | Compile and fix errors | ⬜ |
-| 13 | Verify add-in manifest and DLL configuration | ⬜ |
-| 14 | Write manual test checklist | ⬜ |
-| 15 | Test in RobotStudio | 🙋 |
+| 8 | Implement default-locked state machine + station lifecycle (Problem A) | ✅ |
+| 9 | Implement simulation gate `Simulator.Starting` cancel (Problem C) | ✅ |
+| 10 | Implement non-blocking controller link + RAPID watchdog (Problems B, C) | ✅ |
+| 11 | Implement confirmed color states red / orange / none (Problem D) | ✅ |
+| 12 | Compile and fix errors (0 warnings, 0 errors; test build to a scratch folder) | ✅ |
+| 13 | Verify add-in manifest and DLL configuration | ✅ |
+| 14 | Write manual test checklist: [docs/TESTING.md](docs/TESTING.md) | ✅ |
+| 15a | Build into `bin\Debug`: waiting for RobotStudio to be closed (it locks the DLL) | 🙋 |
+| 15b | Run the tests in [docs/TESTING.md](docs/TESTING.md) in RobotStudio | 🙋 |
 | 16 | *(Optional, needs approval)* controller-level `diMotionPermission` + RAPID interrupt gate | ⬜ |
 
 ## Build
