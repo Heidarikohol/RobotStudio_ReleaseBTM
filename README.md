@@ -75,6 +75,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 26 | v2: Release continues (`Simulator.ResumeAsync` / `Rapid.Start(Regain)`); compiled with 0 warnings, 0 errors | ✅ |
 | 27 | Install script `-Addin ReleaseBTM\|PauseResume` (one at a time), v2 docs | ✅ |
 | 28 | Switch to v2 (Administrator: `.\tools\Install-Addin.ps1 -Addin PauseResume`) and run tests R1–R9 | 🙋 |
+| 29 | **VR**: press the domes with the VR controller (laser click, or proximity + grip): plan in [docs/VR_PLAN.md](docs/VR_PLAN.md) | 🔄 planned, not started |
 
 ## Source layout
 
