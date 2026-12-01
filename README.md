@@ -40,7 +40,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 12 | Compile and fix errors (0 warnings, 0 errors; test build to a scratch folder) | ✅ |
 | 13 | Verify add-in manifest and DLL configuration | ✅ |
 | 14 | Write manual test checklist: [docs/TESTING.md](docs/TESTING.md) | ✅ |
-| 15a | Build into `bin\Debug`: waiting for RobotStudio to be closed (it locks the DLL) | 🙋 |
+| 15a | Build into `bin\Debug` (done after RobotStudio was closed; new types verified in the DLL) | ✅ |
 | 15b | Run the tests in [docs/TESTING.md](docs/TESTING.md) in RobotStudio | 🙋 |
 | 16 | *(Optional, needs approval)* controller-level `diMotionPermission` + RAPID interrupt gate | ⬜ |
 

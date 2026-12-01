@@ -88,3 +88,10 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 
 ### Step 14: Test checklist
 - [TESTING.md](TESTING.md): T1–T10, expected Output messages, and the color legend.
+
+### Step 15a: Deployed build
+- A background watcher waited for RobotStudio to exit (it was never force-closed). RobotStudio closed at 11:24.
+  `bin\Debug\RobotStudio_ReleaseBTM.dll` (11:24:14, 28,672 bytes) was built: 0 warnings, 0 errors.
+  Reflection confirms it contains `MotionLock`, `ControllerLink`, `AddinUtil`, `StopCheck` and `LockState`.
+- The installed manifest in `Common Files\ABB\RobotStudio\Addins` is unchanged and points to this DLL.
+- **Next:** manual tests T1–T10 in RobotStudio.
