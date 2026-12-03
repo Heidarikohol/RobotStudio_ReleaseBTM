@@ -51,6 +51,18 @@ If a step fails, copy the Output lines into the issue or chat; they include the 
 | T22 | **Remove Ring** | The ring disappears; the whole arm shows the lock colour again (red when locked) |
 | T23 | VR: activate VR while locked | The ring is visible in the headset (red), and grabbing / jogging the robot in VR is blocked (it snaps back) |
 
+### v1.3 / v2.3: colours, Left/Right, no red arm
+
+| # | Action | Expected |
+|---|--------|----------|
+| T24 | Open the station (ring placed before) | Only the **ring** is red; the **arm is never red** (not even while locking: then the ring is orange) |
+| T25 | Open a *different* station with the same robot model that has no ring saved | The ring appears automatically: `Status ring placed from your saved ring for '…'`, red |
+| T26 | **Left / Right / Forward / Back** | The ring slides sideways (5 mm per click); **Turn** keeps the centre in place |
+| T27 | **Locked Color...**, pick e.g. blue → OK | The Windows colour palette opens; the ring turns blue while locked; Output `Locked colour set to #0000FF.` |
+| T28 | **Released Color...**, pick e.g. white; then Release | The ring is white while released |
+| T29 | Restart RobotStudio | The chosen colours are kept |
+| T30 | **Reset Colors** | Back to red / green |
+
 ### Color legend
 (Shown by the **status ring** when one is placed; otherwise by the whole arm.)
 - **Red**: locked, and the stop has been confirmed. The robot can't be moved by hand.

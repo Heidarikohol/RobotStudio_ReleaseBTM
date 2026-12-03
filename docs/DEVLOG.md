@@ -251,3 +251,24 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
   `JogGuard` and `StatusRing` verified in both DLLs.
 - Docs: USER_GUIDE (ring section, ribbon, what the lock blocks), TESTING (T10 changed, T16–T23), DESIGN §6,
   SETUP §9, PAUSE_RESUME limitations, CHANGELOG, README.
+
+### Step 31: Backup v1.2.0 / v2.2.0
+- User confirmed the jog block and the ring work. Tags `v1.2.0` / `v2.2.0` and GitHub release **v1.2.0** with both
+  built add-ins (DLL, PDB, manifest template, changelog).
+
+### Step 32: Ring colours, Left/Right, no red arm (v1.3.0 / v2.3.0)
+- Request: "make a simple colour palette to choose the colours for locked and normal; when we start the whole arm is
+  red, I don't want that any more, I want the ring red; add right and left besides up and down".
+- Why the arm was red at start: if the station had no ring stored (e.g. not saved after placing it), the add-in fell
+  back to colouring the arm. Fix: `MotionLock.ApplyHighlight` never colours the arm (it only clears old highlights),
+  `HasStatusRing` removed; the ring is additionally stored **per robot model** in the user settings
+  (`StatusRing.<model>`) and applied to any station with that robot.
+- `SettingsFile.cs`: one key=value store for all per-user settings; `VrSettings` now uses it (same keys).
+- `StatusRing`: colours via `System.Windows.Forms.ColorDialog` (`FullOpen`, `AnyColor`), saved as `#RRGGBB`;
+  offset is now a 3-D vector in the link frame (Up/Down = ring axis, Left/Right and Forward/Back = the other two
+  link axes), so *Turn* keeps the centre; new format `link;cx;cy;cz;axis;radius;thickness;ox;oy;oz` and the old
+  v1.2 format still loads.
+- Ribbon: Left, Right, Forward, Back in *Status Ring*; new *Ring Colors* group (Locked Color..., Released Color...,
+  Reset Colors).
+- Builds: v1 compiled (scratch) and v2 2.3.0 built into `bin\Debug`, **0 warnings, 0 errors**. RobotStudio was open with
+  v1, so a watcher deploys v1 1.3.0 once RobotStudio closes.

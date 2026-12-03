@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using ABB.Robotics.RobotStudio;
 
 namespace RobotStudio_ReleaseBTM
 {
@@ -10,9 +8,7 @@ namespace RobotStudio_ReleaseBTM
     /// Adjustable VR thresholds: how close the controller tip (touch) or the laser hit point (laser) must be
     /// to a robot button for GRIP / TRIGGER to press it.
     ///
-    /// Changed from the ribbon ("VR" group) and saved per Windows user in
-    ///   %APPDATA%\RobotControlAddin\settings.ini
-    /// (shared by the v1 and v2 add-ins). The file can also be edited by hand while RobotStudio is closed, e.g.
+    /// Changed from the ribbon ("VR" group) and saved per Windows user in settings.ini (see <see cref="SettingsFile"/>):
     ///   VrTouchDistanceCm=5
     ///   VrLaserDistanceCm=3.5
     ///
@@ -29,9 +25,6 @@ namespace RobotStudio_ReleaseBTM
         private const string TouchKey = "VrTouchDistanceCm";
         private const string LaserKey = "VrLaserDistanceCm";
 
-        private static readonly string FilePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RobotControlAddin", "settings.ini");
-
         private static volatile Distances _current = new Distances(DefaultTouchCm, DefaultLaserCm);
 
         /// <summary>Touch threshold in metres (RobotStudio API units).</summary>
@@ -43,47 +36,23 @@ namespace RobotStudio_ReleaseBTM
         public static double TouchCm { get { return _current.TouchCm; } }
         public static double LaserCm { get { return _current.LaserCm; } }
 
-        /// <summary>Reads the settings file (defaults if missing or unreadable).</summary>
+        /// <summary>Reads the saved distances (defaults if missing or unreadable). GUI thread.</summary>
         public static void Load()
         {
-            double touch = DefaultTouchCm;
-            double laser = DefaultLaserCm;
-            try
-            {
-                if (File.Exists(FilePath))
-                {
-                    foreach (string line in File.ReadAllLines(FilePath))
-                    {
-                        string[] pair = line.Split(new[] { '=' }, 2);
-                        double value;
-                        if (pair.Length != 2 ||
-                            !double.TryParse(pair[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value))
-                            continue;
-
-                        if (pair[0].Trim() == TouchKey) touch = Clamp(value);
-                        else if (pair[0].Trim() == LaserKey) laser = Clamp(value);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                AddinUtil.Log("Could not read VR settings (" + ex.Message + "); using defaults.", LogMessageSeverity.Warning);
-            }
-
-            _current = new Distances(touch, laser);
+            _current = new Distances(Read(TouchKey, DefaultTouchCm), Read(LaserKey, DefaultLaserCm));
         }
 
         public static void SetTouchCm(double cm)
         {
             _current = new Distances(Clamp(cm), _current.LaserCm);
-            Save();
+            SettingsFile.Set(TouchKey, Format(_current.TouchCm));
             AddinUtil.Log("VR touch distance set to " + Format(_current.TouchCm) + " cm.");
         }
 
         public static void SetLaserCm(double cm)
         {
             _current = new Distances(_current.TouchCm, Clamp(cm));
-            Save();
+            SettingsFile.Set(LaserKey, Format(_current.LaserCm));
             AddinUtil.Log("VR laser distance set to " + Format(_current.LaserCm) + " cm.");
         }
 
@@ -101,28 +70,19 @@ namespace RobotStudio_ReleaseBTM
             return cm.ToString("0.##", CultureInfo.InvariantCulture);
         }
 
-        private static double Clamp(double cm)
+        private static double Read(string key, double fallback)
         {
-            if (double.IsNaN(cm)) return DefaultTouchCm;
-            return Math.Max(MinCm, Math.Min(MaxCm, cm));
+            double value;
+            string raw = SettingsFile.Get(key);
+            return raw != null && double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
+                   !double.IsNaN(value)
+                ? Clamp(value)
+                : fallback;
         }
 
-        private static void Save()
+        private static double Clamp(double cm)
         {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                File.WriteAllLines(FilePath, new[]
-                {
-                    "# Robot Control add-in settings (distances in centimetres, " + Format(MinCm) + " to " + Format(MaxCm) + ")",
-                    TouchKey + "=" + Format(_current.TouchCm),
-                    LaserKey + "=" + Format(_current.LaserCm),
-                });
-            }
-            catch (Exception ex)
-            {
-                AddinUtil.Log("Could not save VR settings: " + ex.Message, LogMessageSeverity.Warning);
-            }
+            return Math.Max(MinCm, Math.Min(MaxCm, cm));
         }
 
         private sealed class Distances

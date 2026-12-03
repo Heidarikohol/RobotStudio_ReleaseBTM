@@ -86,7 +86,13 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 36 | **Locked = no manual moves**: `JogGuard` snaps jogged joints (Freehand, Jog dialogs, FlexPendant, VR grab) back, incl. the virtual controller | ✅ |
 | 37 | **Status ring** instead of colouring the whole arm: user-placed ring, red / green / orange, Bigger / Smaller / Thicker / Thinner / Turn / Move Up / Down, saved in the station (`StatusRing.cs`) | ✅ |
 | 38 | Build and deploy v1 1.2.0 + v2 2.2.0 (0 warnings, 0 errors; `JogGuard` + `StatusRing` verified in both DLLs) | ✅ |
-| 39 | Test the jog block and the ring (T10, T16–T23 in [TESTING.md](docs/TESTING.md)) | 🙋 |
+| 39 | Test the jog block and the ring (T10, T16–T23): **working, confirmed by user** | ✅ |
+| 40 | Back up: tags + release **v1.2.0 / v2.2.0** with both DLLs | ✅ |
+| 41 | Never colour the arm, only the ring; ring remembered per robot model (red from the start) | ✅ |
+| 42 | Ring colours from the Windows colour palette (*Ring Colors* group, saved per user) | ✅ |
+| 43 | Ring Left / Right / Forward / Back (besides Up / Down) | ✅ |
+| 44 | Build: v2 2.3.0 built; v1 1.3.0 waits for RobotStudio to be closed | 🔄 |
+| 45 | Test T24–T30 in [TESTING.md](docs/TESTING.md) | 🙋 |
 
 ## Source layout
 
@@ -99,7 +105,8 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | `VrButtons.cs` | VR: press the domes with the VR controllers (RobotStudio's built-in VR API) |
 | `VrSettings.cs` | Adjustable VR touch / laser distances (ribbon **VR** group, saved per user) |
 | `JogGuard.cs` | While locked: puts any manually moved joint straight back (also in the virtual controller) |
-| `StatusRing.cs` | The red / green status ring on the robot (placed and sized by the user, saved in the station) |
+| `StatusRing.cs` | The status ring on the robot (placed, sized, moved and coloured by the user; saved in the station and per robot model) |
+| `SettingsFile.cs` | Per-user settings (`%APPDATA%\RobotControlAddin\settings.ini`): VR distances, ring colours, default ring per robot model |
 | `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
 | `tools/Install-Addin.ps1` | Installs v1 or v2 (one at a time) / removes the add-in manifest |
 | `RobotStudio_PauseResume/` | **v2** add-in: same structure; `MotionLock.cs` and `ControllerLink.cs` implement pause / continue |

@@ -48,8 +48,6 @@ namespace RobotStudio_ReleaseBTM
         /// <summary>Raised on every state change (the status ring recolours itself).</summary>
         public event Action<LockState> StateChanged;
 
-        /// <summary>When this returns true, the status ring shows the state and the robot keeps its normal colour.</summary>
-        public Func<bool> HasStatusRing { get; set; }
         private volatile bool _motionAllowed;   // false = locked; this is the default
         private volatile bool _busy;
         private LockState _state = LockState.Locking;
@@ -312,13 +310,7 @@ namespace RobotStudio_ReleaseBTM
             Station station = _station;
             if (station == null) return;
 
-            // With a status ring, the ring shows the state and the arm keeps its normal colour.
-            bool ring = HasStatusRing != null && HasStatusRing();
-
-            Color? color = null;
-            if (ring) color = null;
-            else if (state == LockState.Locked) color = Color.Red;
-            else if (state == LockState.Locking || state == LockState.LockUnconfirmed) color = Color.Orange;
+            // The status ring shows the state; the arm itself is never coloured (this only clears old highlights).
 
             try
             {
@@ -326,9 +318,7 @@ namespace RobotStudio_ReleaseBTM
                 {
                     Mechanism robot = component as Mechanism;
                     if (robot == null) continue;
-
-                    robot.Highlight(false, Color.Red); // restore original color (as tested)
-                    if (color.HasValue) robot.Highlight(true, color.Value);
+                    robot.Highlight(false, Color.Red);
                 }
             }
             catch (Exception ex)

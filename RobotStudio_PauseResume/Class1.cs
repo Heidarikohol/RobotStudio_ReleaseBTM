@@ -21,9 +21,7 @@ namespace RobotStudio_PauseResume
                 _motionLock = new MotionLock();
                 _statusRing = new StatusRing();
                 _robotButtons = new RobotButtons(_motionLock, _statusRing);
-
-                // The ring shows the lock state; while it exists the arm keeps its normal colour.
-                _motionLock.HasStatusRing = () => _statusRing.HasRing;
+                // The status ring shows the lock state (the arm itself is never coloured).
                 _motionLock.StateChanged += _statusRing.ShowState;
                 _statusRing.Changed += _motionLock.RefreshIndicator;
 
@@ -112,6 +110,17 @@ namespace RobotStudio_PauseResume
             AddRingButton(ringGroup, "PauseResume.RingRemove", "Remove Ring", RibbonControlLayout.Small, _statusRing.Remove, () => _statusRing.HasRing);
             AddRingButton(ringGroup, "PauseResume.RingUp", "Move Up", RibbonControlLayout.Small, _statusRing.MoveUp, () => _statusRing.HasRing);
             AddRingButton(ringGroup, "PauseResume.RingDown", "Move Down", RibbonControlLayout.Small, _statusRing.MoveDown, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingLeft", "Left", RibbonControlLayout.Small, _statusRing.MoveLeft, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingRight", "Right", RibbonControlLayout.Small, _statusRing.MoveRight, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingForward", "Forward", RibbonControlLayout.Small, _statusRing.MoveForward, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingBack", "Back", RibbonControlLayout.Small, _statusRing.MoveBack, () => _statusRing.HasRing);
+
+            // Ring Colors: pick the locked / released colours from the Windows colour palette (saved per user).
+            RibbonGroup colorGroup = new RibbonGroup("PauseResume.RingColors", "Ring Colors");
+            tab.Groups.Add(colorGroup);
+            AddRingButton(colorGroup, "PauseResume.LockedColor", "Locked Color...", RibbonControlLayout.Large, _statusRing.ChooseLockedColor, () => true);
+            AddRingButton(colorGroup, "PauseResume.ReleasedColor", "Released Color...", RibbonControlLayout.Large, _statusRing.ChooseReleasedColor, () => true);
+            AddRingButton(colorGroup, "PauseResume.ResetColors", "Reset Colors", RibbonControlLayout.Small, _statusRing.ResetColors, () => true);
 
             // VR: how close the controller (touch) or its laser dot must be to a robot button.
             RibbonGroup vrGroup = new RibbonGroup("PauseResume.VR", "VR");

@@ -8,8 +8,8 @@ How to use the add-in day to day. For installation see [SETUP.md](SETUP.md).
 
 | Group | Button | What it does | Enabled when |
 |-------|--------|--------------|--------------|
-| Motion Control | **Lock Robot** | Blocks programmed motion. If the simulation is running, it is **stopped**. The robot turns red once the stop is confirmed. | Always, except while a lock is in progress |
-| Motion Control | **Release Robot** | Allows programmed motion again and removes the red color. **Nothing starts by itself**; press Play when you are ready. | A station is open and the robot is locked |
+| Motion Control | **Lock Robot** | Blocks programmed motion and manual moves. If the simulation is running, it is **stopped**. The status ring turns red once the stop is confirmed. | Always, except while a lock is in progress |
+| Motion Control | **Release Robot** | Allows motion again; the ring turns green. **Nothing starts by itself**; press Play when you are ready. | A station is open and the robot is locked |
 | Robot Buttons | **Set Lock Button** | Next click on the robot places the red Lock dome there | A station is open |
 | Robot Buttons | **Set Release Button** | Next click on the robot places the green Release dome there | A station is open |
 | Robot Buttons | **Remove Buttons** | Deletes both domes (save the station afterwards) | Domes exist |
@@ -18,7 +18,11 @@ How to use the add-in day to day. For installation see [SETUP.md](SETUP.md).
 | Status Ring | **Thicker / Thinner** | Ring thickness ±1 mm (1–30 mm) | A ring exists |
 | Status Ring | **Turn** | Which axis of the clicked robot part the ring goes around (X → Y → Z) | A ring exists |
 | Status Ring | **Move Up / Move Down** | Slides the ring ±5 mm along its axis | A ring exists |
-| Status Ring | **Remove Ring** | Deletes the ring (the whole arm shows the colour again) | A ring exists |
+| Status Ring | **Left / Right**, **Forward / Back** | Slides the ring ±5 mm across its axis (the two other directions of the part) | A ring exists |
+| Status Ring | **Remove Ring** | Deletes the ring (also from your saved default for that robot model) | A ring exists |
+| Ring Colors | **Locked Color...** | Opens the Windows colour palette to choose the ring colour when **locked** (default red) | Always |
+| Ring Colors | **Released Color...** | Same for **released** (default green) | Always |
+| Ring Colors | **Reset Colors** | Back to red / green | Always |
 | VR | **Touch distance** (dropdown) | How close a VR controller must be to a dome to press it with GRIP ([VR.md](VR.md)) | Always |
 | VR | **Laser distance** (dropdown) | How close the VR laser dot must be to a dome to press it with GRIP / TRIGGER | Always |
 
@@ -32,21 +36,27 @@ The lock state is shown by a **status ring** on the robot. You place it yourself
 1. **Place Ring**, then click the robot where the ring's centre should be: for a ring around the head, click the
    middle of the top (end face) of the head.
 2. **Turn** until the ring lies the way you want (it cycles through the X, Y and Z axes of the part you clicked).
-3. **Bigger / Smaller** until it fits around the head; **Thicker / Thinner** and **Move Up / Move Down** to finish.
-4. **Save the station**: the ring is stored in it and comes back next time.
+3. **Bigger / Smaller** until it fits around the head; **Thicker / Thinner**, **Move Up / Down**,
+   **Left / Right** and **Forward / Back** to finish.
+4. **Save the station**: the ring is stored in it.
 
-The ring follows the robot when it moves. While a ring exists, the **arm keeps its normal colour**. Without a ring,
-the whole arm is coloured instead (red/orange), so the state is always visible.
+Your ring is **also remembered per robot model** (in your user settings). Any station with the same robot (e.g. the
+GoFa) gets the ring automatically, **red from the start**, even if that station was never saved with a ring.
+The ring follows the robot when it moves. **The arm itself is never coloured.**
 
 | Ring color | Meaning |
 |------------|---------|
-| **Red** | Locked. The simulation and RAPID are confirmed stopped; Play is refused; the robot cannot be moved by hand. |
+| **Locked color** (default red) | Locked. The simulation and RAPID are confirmed stopped; Play is refused; the robot cannot be moved by hand. |
 | **Orange** | Lock requested but not (yet) confirmed. Motion is **still blocked**; the Output window says why. Press Lock Robot again to retry. |
-| **Green** | Released. Motion is allowed. (Without a ring: the arm has its normal colour.) |
+| **Released color** (default green) | Released. Motion is allowed. |
+
+**Changing the colours:** *Ring Colors → Locked Color... / Released Color...* opens the Windows colour palette (basic
+colours plus custom colours). The choice applies immediately and is saved for your Windows user (shared by both
+add-ins). *Reset Colors* returns to red / green.
 
 ## Typical session
 
-1. Open the station. The robot is **red** (locked by default).
+1. Open the station. The status ring is **red** (locked by default).
 2. Program or check your path (see SETUP.md §9).
 3. **Release Robot** (or the green dome), then **Play**.
 4. Need it to stop? **Lock Robot** (or the red dome). It stops and turns red, and Play stays blocked.

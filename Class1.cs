@@ -21,9 +21,7 @@ namespace RobotStudio_ReleaseBTM
                 _motionLock = new MotionLock();
                 _statusRing = new StatusRing();
                 _robotButtons = new RobotButtons(_motionLock, _statusRing);
-
-                // The ring shows the lock state; while it exists the arm keeps its normal colour.
-                _motionLock.HasStatusRing = () => _statusRing.HasRing;
+                // The status ring shows the lock state (the arm itself is never coloured).
                 _motionLock.StateChanged += _statusRing.ShowState;
                 _statusRing.Changed += _motionLock.RefreshIndicator;
 
@@ -112,6 +110,17 @@ namespace RobotStudio_ReleaseBTM
             AddRingButton(ringGroup, "ReleaseBTM.RingRemove", "Remove Ring", RibbonControlLayout.Small, _statusRing.Remove, () => _statusRing.HasRing);
             AddRingButton(ringGroup, "ReleaseBTM.RingUp", "Move Up", RibbonControlLayout.Small, _statusRing.MoveUp, () => _statusRing.HasRing);
             AddRingButton(ringGroup, "ReleaseBTM.RingDown", "Move Down", RibbonControlLayout.Small, _statusRing.MoveDown, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "ReleaseBTM.RingLeft", "Left", RibbonControlLayout.Small, _statusRing.MoveLeft, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "ReleaseBTM.RingRight", "Right", RibbonControlLayout.Small, _statusRing.MoveRight, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "ReleaseBTM.RingForward", "Forward", RibbonControlLayout.Small, _statusRing.MoveForward, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "ReleaseBTM.RingBack", "Back", RibbonControlLayout.Small, _statusRing.MoveBack, () => _statusRing.HasRing);
+
+            // Ring Colors: pick the locked / released colours from the Windows colour palette (saved per user).
+            RibbonGroup colorGroup = new RibbonGroup("ReleaseBTM.RingColors", "Ring Colors");
+            tab.Groups.Add(colorGroup);
+            AddRingButton(colorGroup, "ReleaseBTM.LockedColor", "Locked Color...", RibbonControlLayout.Large, _statusRing.ChooseLockedColor, () => true);
+            AddRingButton(colorGroup, "ReleaseBTM.ReleasedColor", "Released Color...", RibbonControlLayout.Large, _statusRing.ChooseReleasedColor, () => true);
+            AddRingButton(colorGroup, "ReleaseBTM.ResetColors", "Reset Colors", RibbonControlLayout.Small, _statusRing.ResetColors, () => true);
 
             // VR: how close the controller (touch) or its laser dot must be to a robot button.
             RibbonGroup vrGroup = new RibbonGroup("ReleaseBTM.VR", "VR");

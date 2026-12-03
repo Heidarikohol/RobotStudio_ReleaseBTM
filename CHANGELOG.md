@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.3.0 / v2.3.0 (in testing): 2026-12-03 (ring colours, Left/Right, no red arm)
+
+Backup of the previous version: release / tags **v1.2.0** and **v2.2.0**.
+
+### Changed (both add-ins)
+- **The arm is never coloured any more**; only the status ring shows the state (it is red from the start).
+- The ring placement is also remembered **per robot model** in the user settings, so a station without a saved ring
+  still gets the ring automatically (red at start). *Remove Ring* also forgets that default.
+
+### Added
+- **Ring Colors** ribbon group: *Locked Color...* / *Released Color...* open the Windows colour palette; *Reset
+  Colors*. Saved per user (`RingLockedColor` / `RingReleasedColor` in `settings.ini`).
+- Ring **Left / Right** and **Forward / Back** (±5 mm across the ring axis) next to Up / Down; *Turn* now keeps the
+  ring's centre in place.
+- `SettingsFile.cs`: one shared per-user settings store (VR distances, ring colours, default ring per robot model).
+  Rings saved by v1.2 / v2.2 still load.
+
 ## v1.2.0 / v2.2.0 (in testing): 2026-12-03 (no manual moves while locked, status ring)
 
 ### Added (both add-ins)
