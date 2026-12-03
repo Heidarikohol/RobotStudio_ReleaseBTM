@@ -94,8 +94,10 @@
     <Compile Include="AddinUtil.cs" />
     <Compile Include="Class1.cs" />
     <Compile Include="ControllerLink.cs" />
+    <Compile Include="JogGuard.cs" />
     <Compile Include="MotionLock.cs" />
     <Compile Include="RobotButtons.cs" />
+    <Compile Include="StatusRing.cs" />
     <Compile Include="VrButtons.cs" />
     <Compile Include="VrSettings.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

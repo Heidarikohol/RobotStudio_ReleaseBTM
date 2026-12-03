@@ -49,6 +49,13 @@ namespace RobotStudio_PauseResume
         private readonly List<ControllerLink> _links = new List<ControllerLink>();
         private readonly List<ControllerLink> _rapidToContinue = new List<ControllerLink>();
         private readonly Dictionary<Mechanism, double[]> _rememberedJoints = new Dictionary<Mechanism, double[]>();
+        private readonly JogGuard _jogGuard = new JogGuard(); // blocks manual moves while Locked
+
+        /// <summary>Raised on every state change (the status ring recolours itself).</summary>
+        public event Action<LockState> StateChanged;
+
+        /// <summary>When this returns true, the status ring shows the state and the robot keeps its normal colour.</summary>
+        public Func<bool> HasStatusRing { get; set; }
 
         private Station _station;
         private volatile bool _motionAllowed;     // false = locked; this is the default
@@ -380,6 +387,7 @@ namespace RobotStudio_PauseResume
         {
             if (_station == null) return;
 
+            _jogGuard.Disengage();
             foreach (ControllerLink link in _links) link.Dispose();
             _links.Clear();
             ClearMemory();
@@ -483,8 +491,23 @@ namespace RobotStudio_PauseResume
         private void SetState(LockState state)
         {
             _state = state;
+
+            // Manual moves are blocked only once the robot is confirmed held (red), and freed before any motion.
+            if (state == LockState.Locked) _jogGuard.Engage(_station);
+            else _jogGuard.Disengage();
+
             ApplyHighlight(state);
+            Action<LockState> handler = StateChanged;
+            if (handler != null) handler(state);
             UIEnvironment.UpdateUI();
+        }
+
+        /// <summary>Re-applies the colours, e.g. after the status ring was placed or removed.</summary>
+        public void RefreshIndicator()
+        {
+            ApplyHighlight(_state);
+            Action<LockState> handler = StateChanged;
+            if (handler != null) handler(_state);
         }
 
         private void ApplyHighlight(LockState state)
@@ -492,8 +515,12 @@ namespace RobotStudio_PauseResume
             Station station = _station;
             if (station == null) return;
 
+            // With a status ring, the ring shows the state and the arm keeps its normal colour.
+            bool ring = HasStatusRing != null && HasStatusRing();
+
             Color? color = null;
-            if (state == LockState.Locked) color = Color.Red;
+            if (ring) color = null;
+            else if (state == LockState.Locked) color = Color.Red;
             else if (state == LockState.Locking || state == LockState.LockUnconfirmed) color = Color.Orange;
 
             try

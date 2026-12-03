@@ -228,3 +228,26 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - `VrButtons.cs` uses the settings; the near-miss hint now shows one decimal and points to the VR group.
 - Builds: v1 (scratch) and v2 (`bin\Debug`) **0 warnings, 0 errors**. A watcher deploys v1 once RobotStudio closes.
 - Docs: [VR.md](VR.md) "Adjusting the distances", USER_GUIDE ribbon table, CHANGELOG, README.
+
+### Step 30: Locked = no manual moves; status ring (v1.2.0 / v2.2.0)
+- User: "when it is locked I should not be able to move different parts of the arm even manually, and instead of
+  colouring the whole robot I need a ring around the head that is red or green; I can place it myself and increase or
+  decrease its size".
+- SDK checks: `GraphicPickEventArgs.PickedTangent` is an *edge tangent* (only in snap modes), **not** a surface
+  normal, so the ring's orientation can't come from the click. Instead the user picks the axis (Turn: X/Y/Z of the
+  clicked part). `TemporaryGraphicCollection.DrawCable` (a tube along points) draws the ring, `TemporaryGraphic.Color`
+  recolours it, and `Mechanism.SetJointValues(values, updateController)` "updates joint values in the VC".
+- `JogGuard.cs`: engaged by `MotionLock.SetState(Locked)`, released in every other state (so it never fights a
+  simulation or a resume). It snapshots each robot's joints; on `JointValuesChanged` it restores them with
+  `SetJointValues(held, true)` (falling back to graphics only), with a re-entrancy guard and an Output message at
+  most every 3 s.
+- `StatusRing.cs`: centre (clicked point in the clicked link's frame), axis, radius, thickness and offset; follows
+  `JointValuesChanged`; colour by lock state; saved as station attribute `RobotControl.StatusRing`. Placement goes
+  through `RobotButtons` (one click handler; `BeginRingPlacement`/`PlaceRing`); its helpers
+  `FindMechanism/FindLink/Descendants` are now `internal static`.
+- `MotionLock`: `StateChanged` event, `HasStatusRing` (arm not coloured while a ring exists), `RefreshIndicator()`.
+- Ribbon: new **Status Ring** group (Place Ring, Bigger, Smaller, Turn, Thicker, Thinner, Remove Ring, Move Up, Move Down).
+- RobotStudio was closed, so the whole solution was built and deployed: v1 1.2.0, v2 2.2.0, **0 warnings, 0 errors**;
+  `JogGuard` and `StatusRing` verified in both DLLs.
+- Docs: USER_GUIDE (ring section, ribbon, what the lock blocks), TESTING (T10 changed, T16–T23), DESIGN §6,
+  SETUP §9, PAUSE_RESUME limitations, CHANGELOG, README.

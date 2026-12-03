@@ -82,7 +82,8 @@ Then start RobotStudio. You should see the tab **Robot Pause/Resume** (v2) or **
   *is* the hold, and stopping RAPID would make continuing impossible.
 
 ## Limitations
-- **Jogging is not blocked** (same as v1). If you jog while locked, the program still continues from where it was
+- Since v2.2 **jogging is blocked while locked** (the robot snaps back to the remembered position). If it was
+  moved anyway (e.g. before the lock was confirmed), the program still continues from where it was
   held, and the controller first moves the robot back onto its path.
 - If the simulation is **stopped** (not paused) while locked, it cannot be continued; Release then only allows motion.
 - Simulation convenience only, **not a safety function**; virtual controllers only.

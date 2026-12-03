@@ -114,8 +114,10 @@ does not block jogging. **It is not required for this design**; see section 6.
 - While an operation is in progress, both buttons are disabled (no re-entrancy).
 
 ## 6. Known limitations (stated plainly)
-- **Jogging is not blocked.** Freehand/jog in the 3D view, "Jog joint/linear", and jogging from the
-  virtual FlexPendant are not RAPID execution and do not start a simulation.
+- ~~Jogging is not blocked.~~ **Since v1.2 / v2.2 it is**: `JogGuard` records the robots' joints when the lock is
+  confirmed and, on `Mechanism.JointValuesChanged`, puts them straight back with `SetJointValues(held, true)`
+  (also moving the virtual controller back). It is reactive: a jog attempt can flicker for one frame. Moving the
+  robot's base in the layout is not blocked.
 - **Layer 2 reacts after the fact.** If RAPID is started from the Controller tab or the virtual
   FlexPendant while locked, the add-in stops it as soon as the status-change event arrives. The robot
   may move for a fraction of a second first.

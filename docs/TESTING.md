@@ -26,7 +26,7 @@ If a step fails, copy the Output lines into the issue or chat; they include the 
 | T7 | While locked, start RAPID **outside** the simulation (Controller tab → RAPID → Start, or the virtual FlexPendant) | RAPID is stopped again almost immediately. Warning: `RAPID start detected on 'Controller1' while the robot is LOCKED; RAPID was stopped…` |
 | T8 | Close the station and reopen it | Locked and red again (T1). |
 | T9 | Release, Play, then Lock and Release several times quickly | Buttons disable while an operation runs. Color always matches the last confirmed state. |
-| T10 | *(Expected limitation)* Jog the robot (Freehand or Jog joint) while locked | **Jogging still works**: it is not programmed motion. See DESIGN.md §6. |
+| T10 | Jog the robot (Freehand jog joint / linear, Jog dialog) while **locked (red)** | The arm **snaps back** to where it was locked. Output (at most every 3 s): `The robot is LOCKED: moving it by hand (jogging) is blocked. Release it first.` After **Release**, jogging works normally. |
 
 ### Robot buttons (clickable domes on the wrist)
 
@@ -38,7 +38,22 @@ If a step fails, copy the Output lines into the issue or chat; they include the 
 | T14 | Click the **red dome** while the robot moves | Same as **Lock Robot** (T5): the simulation stops and the robot turns red. Click the **green dome**: same as **Release Robot** (T3). |
 | T15 | Save the station, close it and reopen it | Output: `Robot buttons restored: LOCK, RELEASE.` Both domes are back in the same places. |
 
+### Status ring (v1.2 / v2.2)
+
+| # | Action | Expected |
+|---|--------|----------|
+| T16 | **Place Ring**, click the middle of the top of the robot's head | A ring appears there; the **arm returns to its normal colour**; the ring is red (locked) or green (released). Output: `Status ring placed on '…' (…), radius 6 cm…` |
+| T17 | **Turn** a few times | The ring switches between the three axes of the clicked part; pick the one that goes around the head |
+| T18 | **Bigger / Smaller**, **Thicker / Thinner**, **Move Up / Down** | The ring resizes / moves; Output shows the new radius, thickness, axis and offset |
+| T19 | **Release** → ring **green**; **Lock** → ring **orange** briefly, then **red** | The arm itself is never coloured while the ring exists |
+| T20 | Play, then watch the ring | It moves with the robot's head |
+| T21 | Save, close and reopen the station | Output: `Status ring restored (radius … cm).` Same place and size |
+| T22 | **Remove Ring** | The ring disappears; the whole arm shows the lock colour again (red when locked) |
+| T23 | VR: activate VR while locked | The ring is visible in the headset (red), and grabbing / jogging the robot in VR is blocked (it snaps back) |
+
 ### Color legend
-- **Red**: locked, and the stop has been confirmed.
+(Shown by the **status ring** when one is placed; otherwise by the whole arm.)
+- **Red**: locked, and the stop has been confirmed. The robot can't be moved by hand.
+- **Green** (ring only): released.
 - **Orange**: lock requested; the stop is not (yet) confirmed. Motion is still blocked. The Output window says why.
 - **Normal color**: released; programmed motion is permitted.

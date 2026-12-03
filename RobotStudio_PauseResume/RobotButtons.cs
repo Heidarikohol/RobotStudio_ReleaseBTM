@@ -59,16 +59,45 @@ namespace RobotStudio_PauseResume
             new Dictionary<GraphicControl, SelectionModes>();
         private readonly HashSet<Mechanism> _watchedRobots = new HashSet<Mechanism>();
 
+        private readonly StatusRing _ring;
+
         private Station _station;
         private RobotButtonKind? _placing;
+        private bool _placingRing;
         private volatile DomeInfo[] _snapshot = new DomeInfo[0]; // read by the VR handler on any thread
 
-        public RobotButtons(MotionLock motionLock)
+        public RobotButtons(MotionLock motionLock, StatusRing ring)
         {
             _motionLock = motionLock;
+            _ring = ring;
         }
 
         public RobotButtonKind? Placing { get { return _placing; } }
+        public bool PlacingRing { get { return _placingRing; } }
+
+        /// <summary>Starts (or cancels) placing the status ring: the next click on the robot sets its centre.</summary>
+        public void BeginRingPlacement()
+        {
+            if (_station == null)
+            {
+                AddinUtil.Log("Open a station first.");
+                return;
+            }
+
+            if (_placingRing)
+            {
+                EndPlacement();
+                AddinUtil.Log("Ring placement cancelled.");
+                return;
+            }
+
+            EndPlacement();
+            _placingRing = true;
+            HookGraphicControls();
+            foreach (GraphicControl control in _controls) EnterPartSelection(control);
+            AddinUtil.Log("Click the robot where the status ring's centre should be (e.g. the middle of the top of the head). " +
+                          "Press 'Place Ring' again to cancel.");
+        }
         public bool HasStation { get { return _station != null; } }
         public bool HasButtons { get { return _hotspots.Count > 0; } }
 
@@ -229,6 +258,12 @@ namespace RobotStudio_PauseResume
         {
             try
             {
+                if (_placingRing)
+                {
+                    PlaceRing(e);
+                    return;
+                }
+
                 if (_placing.HasValue)
                 {
                     PlaceButton(_placing.Value, e);
@@ -323,9 +358,34 @@ namespace RobotStudio_PauseResume
             control.Picker.SelectionMode = SelectionModes.Part;
         }
 
+        private void PlaceRing(GraphicPickEventArgs e)
+        {
+            e.CancelSelection = true;
+
+            Mechanism robot = e.PickedObject != null ? FindMechanism(e.PickedObject) : null;
+            if (robot == null)
+            {
+                AddinUtil.Log("That is not part of a robot. Click the spot on the robot where the ring should be.",
+                    LogMessageSeverity.Warning);
+                return;
+            }
+
+            GraphicComponent link = FindLink(robot, e.PickedObject, e.PickedPosition);
+            if (link == null)
+            {
+                AddinUtil.Log("Could not tell which part of the robot was clicked. Try again.", LogMessageSeverity.Warning);
+                return;
+            }
+
+            Vector3 local = link.Transform.GlobalMatrix.Inverse().MultiplyPoint(e.PickedPosition);
+            EndPlacement();
+            _ring.Place(robot, link, local);
+        }
+
         private void EndPlacement()
         {
             _placing = null;
+            _placingRing = false;
             foreach (KeyValuePair<GraphicControl, SelectionModes> saved in _savedSelectionModes)
             {
                 try
@@ -341,7 +401,7 @@ namespace RobotStudio_PauseResume
             _savedSelectionModes.Clear();
         }
 
-        private static Mechanism FindMechanism(ProjectObject picked)
+        internal static Mechanism FindMechanism(ProjectObject picked)
         {
             for (ProjectObject current = picked; current != null; current = current.Parent)
             {
@@ -356,7 +416,7 @@ namespace RobotStudio_PauseResume
         /// The rigid robot link that was clicked: the picked part itself when picking at Part level,
         /// otherwise the smallest link whose bounding box contains the picked point.
         /// </summary>
-        private static GraphicComponent FindLink(Mechanism robot, ProjectObject picked, Vector3 position)
+        internal static GraphicComponent FindLink(Mechanism robot, ProjectObject picked, Vector3 position)
         {
             for (ProjectObject current = picked; current != null && !ReferenceEquals(current, robot); current = current.Parent)
             {
@@ -383,7 +443,7 @@ namespace RobotStudio_PauseResume
             return best;
         }
 
-        private static IEnumerable<GraphicComponent> Descendants(ProjectObject root)
+        internal static IEnumerable<GraphicComponent> Descendants(ProjectObject root)
         {
             foreach (ProjectObject child in root.Children)
             {

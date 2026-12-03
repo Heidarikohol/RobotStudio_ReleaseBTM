@@ -13,19 +13,36 @@ How to use the add-in day to day. For installation see [SETUP.md](SETUP.md).
 | Robot Buttons | **Set Lock Button** | Next click on the robot places the red Lock dome there | A station is open |
 | Robot Buttons | **Set Release Button** | Next click on the robot places the green Release dome there | A station is open |
 | Robot Buttons | **Remove Buttons** | Deletes both domes (save the station afterwards) | Domes exist |
+| Status Ring | **Place Ring** | Next click on the robot puts the status ring's centre there (e.g. the middle of the top of the head) | A station is open |
+| Status Ring | **Bigger / Smaller** | Ring radius ±0.5 cm (1–40 cm) | A ring exists |
+| Status Ring | **Thicker / Thinner** | Ring thickness ±1 mm (1–30 mm) | A ring exists |
+| Status Ring | **Turn** | Which axis of the clicked robot part the ring goes around (X → Y → Z) | A ring exists |
+| Status Ring | **Move Up / Move Down** | Slides the ring ±5 mm along its axis | A ring exists |
+| Status Ring | **Remove Ring** | Deletes the ring (the whole arm shows the colour again) | A ring exists |
 | VR | **Touch distance** (dropdown) | How close a VR controller must be to a dome to press it with GRIP ([VR.md](VR.md)) | Always |
 | VR | **Laser distance** (dropdown) | How close the VR laser dot must be to a dome to press it with GRIP / TRIGGER | Always |
 
 The domes on the robot work exactly like the two Motion Control buttons: **red dome = Lock**,
 **green dome = Release**. They follow the robot, so you can click them while it moves.
 
-## Robot colors
+## Status ring and colors
 
-| Color | Meaning |
-|-------|---------|
-| **Red** | Locked. The simulation and RAPID are confirmed stopped; Play is refused. |
+The lock state is shown by a **status ring** on the robot. You place it yourself:
+
+1. **Place Ring**, then click the robot where the ring's centre should be: for a ring around the head, click the
+   middle of the top (end face) of the head.
+2. **Turn** until the ring lies the way you want (it cycles through the X, Y and Z axes of the part you clicked).
+3. **Bigger / Smaller** until it fits around the head; **Thicker / Thinner** and **Move Up / Move Down** to finish.
+4. **Save the station**: the ring is stored in it and comes back next time.
+
+The ring follows the robot when it moves. While a ring exists, the **arm keeps its normal colour**. Without a ring,
+the whole arm is coloured instead (red/orange), so the state is always visible.
+
+| Ring color | Meaning |
+|------------|---------|
+| **Red** | Locked. The simulation and RAPID are confirmed stopped; Play is refused; the robot cannot be moved by hand. |
 | **Orange** | Lock requested but not (yet) confirmed. Motion is **still blocked**; the Output window says why. Press Lock Robot again to retry. |
-| Normal | Released. Programmed motion is allowed. |
+| **Green** | Released. Motion is allowed. (Without a ring: the arm has its normal colour.) |
 
 ## Typical session
 
@@ -37,11 +54,11 @@ The domes on the robot work exactly like the two Motion Control buttons: **red d
 
 ## What the lock blocks, and what it does not
 
-| Blocked while locked | Not blocked |
-|----------------------|-------------|
-| Simulation **Play** (refused before it starts) | **Jogging**: Freehand, Jog joint/linear, virtual FlexPendant jog |
-| RAPID started from the **Controller** tab or the **virtual FlexPendant** (stopped again immediately) | Moving objects in the station layout |
-| | A physical robot (the add-in never connects to one) |
+| Blocked while locked (red) | Not blocked |
+|----------------------------|-------------|
+| Simulation **Play** (refused before it starts) | Moving the whole robot (its base) in the station layout |
+| RAPID started from the **Controller** tab or the **virtual FlexPendant** (stopped again immediately) | Moving other objects in the station |
+| **Moving the arm by hand**: Freehand jog joint / linear / reorient, the Jog dialogs, FlexPendant jogging, grabbing the robot in VR. Every joint snaps straight back to where it was locked, including the virtual controller (Output: `The robot is LOCKED: moving it by hand (jogging) is blocked.`) | A physical robot (the add-in never connects to one) |
 
 This is a simulation convenience, **not a safety function**.
 

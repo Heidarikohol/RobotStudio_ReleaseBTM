@@ -82,7 +82,11 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 32 | Deploy v1 (1.1.0) and v2 (2.1.0) with VR into their `bin\Debug` folders | ✅ |
 | 33 | Test in the Quest 3 (V1–V7): **working, confirmed by user** | ✅ |
 | 34 | Adjustable VR distances: ribbon **VR** group (Touch / Laser distance), saved in `%APPDATA%\RobotControlAddin\settings.ini` (`VrSettings.cs`) | ✅ |
-| 35 | Deploy v1 with VR distance settings: v2 built; v1 waits for RobotStudio to be closed | 🔄 |
+| 35 | Deploy v1 with VR distance settings | ✅ |
+| 36 | **Locked = no manual moves**: `JogGuard` snaps jogged joints (Freehand, Jog dialogs, FlexPendant, VR grab) back, incl. the virtual controller | ✅ |
+| 37 | **Status ring** instead of colouring the whole arm: user-placed ring, red / green / orange, Bigger / Smaller / Thicker / Thinner / Turn / Move Up / Down, saved in the station (`StatusRing.cs`) | ✅ |
+| 38 | Build and deploy v1 1.2.0 + v2 2.2.0 (0 warnings, 0 errors; `JogGuard` + `StatusRing` verified in both DLLs) | ✅ |
+| 39 | Test the jog block and the ring (T10, T16–T23 in [TESTING.md](docs/TESTING.md)) | 🙋 |
 
 ## Source layout
 
@@ -94,6 +98,8 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | `RobotButtons.cs` | Clickable Lock / Release domes on the robot (3D picking, saved in the station) |
 | `VrButtons.cs` | VR: press the domes with the VR controllers (RobotStudio's built-in VR API) |
 | `VrSettings.cs` | Adjustable VR touch / laser distances (ribbon **VR** group, saved per user) |
+| `JogGuard.cs` | While locked: puts any manually moved joint straight back (also in the virtual controller) |
+| `StatusRing.cs` | The red / green status ring on the robot (placed and sized by the user, saved in the station) |
 | `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
 | `tools/Install-Addin.ps1` | Installs v1 or v2 (one at a time) / removes the add-in manifest |
 | `RobotStudio_PauseResume/` | **v2** add-in: same structure; `MotionLock.cs` and `ControllerLink.cs` implement pause / continue |

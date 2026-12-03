@@ -184,7 +184,8 @@ The add-in does not change how you program; it only decides **when** programmed 
 Notes:
 - While locked, **Play is refused**. RAPID started from the *Controller* tab or the virtual FlexPendant is
   stopped again straight away (see the Output window).
-- **Jogging is not blocked** (Freehand / Jog joint / FlexPendant jogging). It is not programmed motion.
+- While locked (red), the robot also **cannot be moved by hand** (Freehand, Jog joint, FlexPendant, VR): it
+  snaps back. To set up targets by jogging, **Release** first.
 - This is a simulation convenience, **not a safety function**.
 
 ## 10. Programming the add-in (developer workflow)

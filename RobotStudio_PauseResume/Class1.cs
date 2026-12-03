@@ -12,16 +12,25 @@ namespace RobotStudio_PauseResume
     {
         private static MotionLock _motionLock;
         private static RobotButtons _robotButtons;
+        private static StatusRing _statusRing;
 
         public static void AddinMain()
         {
             try
             {
                 _motionLock = new MotionLock();
-                _robotButtons = new RobotButtons(_motionLock);
+                _statusRing = new StatusRing();
+                _robotButtons = new RobotButtons(_motionLock, _statusRing);
+
+                // The ring shows the lock state; while it exists the arm keeps its normal colour.
+                _motionLock.HasStatusRing = () => _statusRing.HasRing;
+                _motionLock.StateChanged += _statusRing.ShowState;
+                _statusRing.Changed += _motionLock.RefreshIndicator;
+
                 VrSettings.Load(); // before the ribbon, so the VR dropdowns show the saved distances
                 CreateRibbon();
                 _motionLock.Initialize();
+                _statusRing.Initialize();
                 _robotButtons.Initialize();
                 StartVrSupport();
             }
@@ -87,6 +96,23 @@ namespace RobotStudio_PauseResume
             removeButton.ExecuteCommand += (sender, e) => _robotButtons.RemoveAll();
             removeButton.UpdateCommandUI += (sender, e) => e.Enabled = _robotButtons.HasButtons;
 
+            // Status Ring: a red / green ring on the robot instead of colouring the whole arm.
+            RibbonGroup ringGroup = new RibbonGroup("PauseResume.StatusRing", "Status Ring");
+            tab.Groups.Add(ringGroup);
+
+            CommandBarButton placeRing = AddRingButton(ringGroup, "PauseResume.PlaceRing", "Place Ring",
+                RibbonControlLayout.Large, () => _robotButtons.BeginRingPlacement(), () => _robotButtons.HasStation);
+            placeRing.UpdateCommandUI += (sender, e) => e.Checked = _robotButtons.PlacingRing; // pressed while waiting
+
+            AddRingButton(ringGroup, "PauseResume.RingBigger", "Bigger", RibbonControlLayout.Small, _statusRing.Bigger, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingSmaller", "Smaller", RibbonControlLayout.Small, _statusRing.Smaller, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingTurn", "Turn", RibbonControlLayout.Small, _statusRing.Turn, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingThicker", "Thicker", RibbonControlLayout.Small, _statusRing.Thicker, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingThinner", "Thinner", RibbonControlLayout.Small, _statusRing.Thinner, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingRemove", "Remove Ring", RibbonControlLayout.Small, _statusRing.Remove, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingUp", "Move Up", RibbonControlLayout.Small, _statusRing.MoveUp, () => _statusRing.HasRing);
+            AddRingButton(ringGroup, "PauseResume.RingDown", "Move Down", RibbonControlLayout.Small, _statusRing.MoveDown, () => _statusRing.HasRing);
+
             // VR: how close the controller (touch) or its laser dot must be to a robot button.
             RibbonGroup vrGroup = new RibbonGroup("PauseResume.VR", "VR");
             tab.Groups.Add(vrGroup);
@@ -113,6 +139,18 @@ namespace RobotStudio_PauseResume
                 int index = combo.SelectedIndex;
                 if (index >= 0 && index < values.Length) apply(values[index]);
             };
+        }
+
+        private static CommandBarButton AddRingButton(RibbonGroup group, string id, string caption, RibbonControlLayout layout,
+                                                      Action execute, Func<bool> enabled)
+        {
+            CommandBarButton button = new CommandBarButton(id, caption);
+            button.DefaultEnabled = true;
+            group.Controls.Add(button);
+            group.SetControlLayout(button, layout);
+            button.ExecuteCommand += (sender, e) => execute();
+            button.UpdateCommandUI += (sender, e) => e.Enabled = enabled();
+            return button;
         }
 
         private static void AddPlacementButton(RibbonGroup group, string id, string caption, RobotButtonKind kind)

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.0 / v2.2.0 (in testing): 2026-12-03 (no manual moves while locked, status ring)
+
+### Added (both add-ins)
+- **Locked = no manual moves**: `JogGuard` records each robot's joints when the lock is confirmed (red), and any
+  jog (Freehand, Jog dialogs, FlexPendant, VR grab) is reverted immediately, including the virtual controller
+  (`SetJointValues(held, true)`). Released before any motion is allowed again.
+- **Status ring** (`StatusRing.cs`, ribbon group *Status Ring*): a ring the user places on the robot (click → centre on
+  that robot part), red = locked, green = released, orange = lock in progress. Adjustable: Bigger/Smaller (radius),
+  Thicker/Thinner, Turn (X/Y/Z axis of the part), Move Up/Down; follows the robot; saved in the station; visible in VR.
+- While a ring exists, the arm keeps its normal colour (fallback: colour the arm when no ring is placed).
+
 ## v1.1.0 / v2.1.0 (in testing): 2026-12-03 (VR buttons)
 
 ### Added (both add-ins)
