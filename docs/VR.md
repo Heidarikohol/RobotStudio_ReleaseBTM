@@ -13,8 +13,10 @@ Works in **both** add-ins (v1 Robot Control and v2 Pause/Resume) while RobotStud
 
 | Way | What you do | Feedback |
 |-----|-------------|----------|
-| **Touch** | Bring the controller's tip (where the laser starts) to the dome, within **5 cm**, then **squeeze GRIP** (the side button under your middle finger on the Quest Touch controller) | The dome turns **yellow** and the controller **ticks** when you are close enough; a stronger **buzz** when pressed |
-| **Laser** | Aim the laser at the dome (the hit point within **3.5 cm** of it), then **squeeze GRIP** or **pull the TRIGGER** | Buzz when pressed |
+| **Touch** | Bring the controller's tip (where the laser starts) to the dome, within the **touch distance** (default 5 cm), then **squeeze GRIP** (the side button under your middle finger on the Quest Touch controller) | The dome turns **yellow** and the controller **ticks** when you are close enough; a stronger **buzz** when pressed |
+| **Laser** | Aim the laser at the dome (the hit point within the **laser distance**, default 3.5 cm), then **squeeze GRIP** or **pull the TRIGGER** | Buzz when pressed |
+
+Both distances can be changed: see [Adjusting the distances](#adjusting-the-distances-thresholds).
 
 **Red dome = Lock**, **green dome = Release**, exactly like the ribbon buttons (in v2: Lock pauses and Release continues).
 Each press is written to the Output window, e.g. `LOCK button on the robot pressed (VR touch + grip, right controller).`
@@ -22,6 +24,28 @@ Presses closer together than 0.6 s count once.
 
 If you squeeze grip near a dome but not close enough, the Output window gives a hint:
 `VR: grip squeezed 12 cm from the LOCK button. Touch it (within 5 cm) or aim the laser at it.`
+
+## Adjusting the distances (thresholds)
+
+The **Robot Control** tab (v2: **Robot Pause/Resume**) has a **VR** group with two dropdowns:
+
+| Setting | Meaning | Default | Choices |
+|---------|---------|---------|---------|
+| **Touch distance** | How close the controller tip must be to a dome to light it yellow, so GRIP presses it | **5 cm** | 1, 2, 3, 4, 5, 6, 8, 10, 15, 20 cm |
+| **Laser distance** | How close the laser hit point must be to a dome for GRIP / TRIGGER to press it | **3.5 cm** | 1, 2, 3, 3.5, 5, 8, 10, 15 cm |
+
+- Changes apply **immediately**, even while you're in VR (the Output window confirms: `VR touch distance set to 3 cm.`).
+- They're saved for your Windows user in `%APPDATA%\RobotControlAddin\settings.ini` and are shared by v1 and v2:
+  ```ini
+  # Robot Control add-in settings (distances in centimetres, 0.5 to 50)
+  VrTouchDistanceCm=5
+  VrLaserDistanceCm=3.5
+  ```
+  For a value that isn't in the list (e.g. `2.7`), close RobotStudio, edit the file, and start RobotStudio again; the
+  value then appears in the dropdown. Values are limited to 0.5–50 cm.
+- **Tuning tip:** if a press doesn't count, the Output hint shows how far away you were
+  (`VR: grip squeezed 7.3 cm from the LOCK button…`). Pick a touch distance a bit larger than that. If presses
+  happen by accident, choose a smaller one.
 
 ## Notes
 - The press is **consumed** when it hits a dome, so Education Tools' own VR modes don't also act on that grip or

@@ -13,9 +13,11 @@ namespace RobotStudio_PauseResume
     ///
     /// When a VR session starts, a <see cref="DomeVrHandler"/> is added to the session's update handlers.
     /// It runs every VR frame:
-    ///   - Touch: a controller's pointer tip within 5 cm of a dome lights it yellow and ticks the controller;
-    ///            squeezing GRIP presses it.
-    ///   - Laser: squeezing GRIP or pulling the TRIGGER while the laser hits within 3.5 cm of a dome presses it.
+    ///   - Touch: a controller's pointer tip within the touch distance (default 5 cm) of a dome lights it yellow
+    ///            and ticks the controller; squeezing GRIP presses it.
+    ///   - Laser: squeezing GRIP or pulling the TRIGGER while the laser hits within the laser distance
+    ///            (default 3.5 cm) of a dome presses it.
+    /// Both distances are adjustable in the ribbon (VrSettings).
     /// A press calls the same Lock / Release as the ribbon (strong haptic pulse, 0.6 s debounce).
     ///
     /// The VR API is not part of the official SDK. Initialize is called inside try/catch, so on a RobotStudio
@@ -61,8 +63,9 @@ namespace RobotStudio_PauseResume
             session.UpdateHandlers.Add(_handler);
             _buttons.RefreshViews(); // draw the domes in the VR view as well
 
-            AddinUtil.Log("VR session started: the robot buttons work in VR. Touch a dome with the controller and squeeze " +
-                          "GRIP, or aim the laser at it and squeeze GRIP / pull the TRIGGER.");
+            AddinUtil.Log("VR session started: the robot buttons work in VR. Touch a dome with the controller (within " +
+                          VrSettings.Format(VrSettings.TouchCm) + " cm) and squeeze GRIP, or aim the laser at it (within " +
+                          VrSettings.Format(VrSettings.LaserCm) + " cm) and squeeze GRIP / pull the TRIGGER.");
             if (_buttons.DomeSnapshot.Length == 0)
                 AddinUtil.Log("No robot buttons placed yet: use 'Set Lock Button' / 'Set Release Button' on the desktop first.",
                     LogMessageSeverity.Warning);
@@ -91,8 +94,7 @@ namespace RobotStudio_PauseResume
     /// <summary>Per-frame VR logic for the robot domes. Called by RobotStudio's VR loop.</summary>
     internal sealed class DomeVrHandler : VrUpdateHandler
     {
-        private const double TouchRadius = 0.05;    // metres: pointer tip this close to a dome = touching it
-        private const double LaserRadius = 0.035;   // metres: laser hit point this close to a dome = aiming at it
+        // Touch / laser thresholds are adjustable: see VrSettings (ribbon "VR" group, read every frame).
         private const double HintRadius = 0.5;      // metres: grip pressed this close to a dome → "come closer" hint
         private const int TickStrength = 1;         // haptic strengths as used by ABB Education Tools (1..4)
         private const int PressStrength = 3;
@@ -155,7 +157,7 @@ namespace RobotStudio_PauseResume
             // Touch: where is the controller's pointer tip (station coordinates)?
             double touchDistance;
             DomeInfo nearest = Nearest(domes, controller.PointerTransform.Translation, out touchDistance);
-            RobotButtonKind? touching = nearest != null && touchDistance <= TouchRadius ? nearest.Kind : (RobotButtonKind?)null;
+            RobotButtonKind? touching = nearest != null && touchDistance <= VrSettings.TouchRadius ? nearest.Kind : (RobotButtonKind?)null;
             if (touching.HasValue && touching != hover) controller.HapticFeedback(TickStrength);
             hover = touching;
 
@@ -178,7 +180,7 @@ namespace RobotStudio_PauseResume
                 {
                     double laserDistance;
                     DomeInfo aimed = Nearest(domes, pick.rawPos, out laserDistance);
-                    if (aimed != null && laserDistance <= LaserRadius)
+                    if (aimed != null && laserDistance <= VrSettings.LaserRadius)
                     {
                         target = aimed;
                         how = "laser + " + (grip ? "grip" : "trigger");
@@ -202,12 +204,14 @@ namespace RobotStudio_PauseResume
 
         private void HintIfClose(DomeInfo nearest, double distance)
         {
-            if (nearest == null || distance > HintRadius || DateTime.UtcNow - _lastHint < MessageInterval) return;
+            if (nearest == null || distance > Math.Max(HintRadius, 3 * VrSettings.TouchRadius) ||
+                DateTime.UtcNow - _lastHint < MessageInterval) return;
 
             _lastHint = DateTime.UtcNow;
-            AddinUtil.Log("VR: grip squeezed " + Math.Round(distance * 100) + " cm from the " +
+            AddinUtil.Log("VR: grip squeezed " + VrSettings.Format(Math.Round(distance * 100, 1)) + " cm from the " +
                           (nearest.Kind == RobotButtonKind.Lock ? "LOCK" : "RELEASE") +
-                          " button. Touch it (within " + TouchRadius * 100 + " cm) or aim the laser at it.");
+                          " button. Touch it (within " + VrSettings.Format(VrSettings.TouchCm) +
+                          " cm) or aim the laser at it. The distance can be changed in Robot Pause/Resume > VR.");
         }
 
         private void UpdateHighlights()

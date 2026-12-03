@@ -10,6 +10,10 @@
 - Uses RobotStudio's built-in VR API (`RobotStudio.API.Internal`, as ABB Education Tools does); if it's missing,
   only VR buttons are disabled.
 - New project reference: `RobotStudio 2025\Bin\RobotStudio.Services.Graphics.dll` (`VrPicker`).
+- **Adjustable VR distances**: ribbon **VR** group with *Touch distance* (default 5 cm) and *Laser distance* (default
+  3.5 cm) dropdowns. They apply immediately and are saved per user in `%APPDATA%\RobotControlAddin\settings.ini`
+  (hand-editable, 0.5–50 cm, shared by v1 and v2).
+- Confirmed working in a Meta Quest 3 by the user (2026-12-03).
 
 ## v2.0.0 (in testing): 2026-12-01 (Robot Pause/Resume, separate add-in)
 

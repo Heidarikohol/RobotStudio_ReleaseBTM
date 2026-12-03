@@ -80,7 +80,9 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 30 | VR buttons in both add-ins: touch + grip, laser + grip/trigger, haptics (`VrButtons.cs`); 0 warnings, 0 errors | ✅ |
 | 31 | VR docs and tests V1–V7: [docs/VR.md](docs/VR.md) | ✅ |
 | 32 | Deploy v1 (1.1.0) and v2 (2.1.0) with VR into their `bin\Debug` folders | ✅ |
-| 33 | Test in the Quest 3 (V1–V7) | 🙋 |
+| 33 | Test in the Quest 3 (V1–V7): **working, confirmed by user** | ✅ |
+| 34 | Adjustable VR distances: ribbon **VR** group (Touch / Laser distance), saved in `%APPDATA%\RobotControlAddin\settings.ini` (`VrSettings.cs`) | ✅ |
+| 35 | Deploy v1 with VR distance settings: v2 built; v1 waits for RobotStudio to be closed | 🔄 |
 
 ## Source layout
 
@@ -91,6 +93,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | `ControllerLink.cs` | Long-lived, non-blocking PC SDK connection per station virtual controller + RAPID watchdog |
 | `RobotButtons.cs` | Clickable Lock / Release domes on the robot (3D picking, saved in the station) |
 | `VrButtons.cs` | VR: press the domes with the VR controllers (RobotStudio's built-in VR API) |
+| `VrSettings.cs` | Adjustable VR touch / laser distances (ribbon **VR** group, saved per user) |
 | `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
 | `tools/Install-Addin.ps1` | Installs v1 or v2 (one at a time) / removes the add-in manifest |
 | `RobotStudio_PauseResume/` | **v2** add-in: same structure; `MotionLock.cs` and `ControllerLink.cs` implement pause / continue |

@@ -19,6 +19,7 @@ namespace RobotStudio_PauseResume
             {
                 _motionLock = new MotionLock();
                 _robotButtons = new RobotButtons(_motionLock);
+                VrSettings.Load(); // before the ribbon, so the VR dropdowns show the saved distances
                 CreateRibbon();
                 _motionLock.Initialize();
                 _robotButtons.Initialize();
@@ -85,6 +86,33 @@ namespace RobotStudio_PauseResume
             robotGroup.SetControlLayout(removeButton, RibbonControlLayout.Small);
             removeButton.ExecuteCommand += (sender, e) => _robotButtons.RemoveAll();
             removeButton.UpdateCommandUI += (sender, e) => e.Enabled = _robotButtons.HasButtons;
+
+            // VR: how close the controller (touch) or its laser dot must be to a robot button.
+            RibbonGroup vrGroup = new RibbonGroup("PauseResume.VR", "VR");
+            tab.Groups.Add(vrGroup);
+            AddDistanceCombo(vrGroup, "PauseResume.VrTouchDistance", "Touch distance",
+                new[] { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0 }, VrSettings.TouchCm, VrSettings.SetTouchCm);
+            AddDistanceCombo(vrGroup, "PauseResume.VrLaserDistance", "Laser distance",
+                new[] { 1.0, 2.0, 3.0, 3.5, 5.0, 8.0, 10.0, 15.0 }, VrSettings.LaserCm, VrSettings.SetLaserCm);
+        }
+
+        /// <summary>A dropdown of distances in cm; the current (saved) value is always one of the choices.</summary>
+        private static void AddDistanceCombo(RibbonGroup group, string id, string caption, double[] standard,
+                                             double current, Action<double> apply)
+        {
+            double[] values = VrSettings.Choices(standard, current);
+            CommandBarComboBox combo = new CommandBarComboBox(id);
+            combo.Caption = caption;
+            foreach (double value in values)
+                combo.Items.Add(new CommandBarComboBoxItem(VrSettings.Format(value) + " cm"));
+            combo.SelectedIndex = Array.IndexOf(values, current);
+            group.Controls.Add(combo);
+
+            combo.SelectionChanged += (sender, e) =>
+            {
+                int index = combo.SelectedIndex;
+                if (index >= 0 && index < values.Length) apply(values[index]);
+            };
         }
 
         private static void AddPlacementButton(RibbonGroup group, string id, string caption, RobotButtonKind kind)

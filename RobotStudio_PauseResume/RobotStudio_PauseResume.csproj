@@ -81,6 +81,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RobotButtons.cs" />
     <Compile Include="VrButtons.cs" />
+    <Compile Include="VrSettings.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RobotStudio_PauseResume.rsaddin">

@@ -97,6 +97,7 @@
     <Compile Include="MotionLock.cs" />
     <Compile Include="RobotButtons.cs" />
     <Compile Include="VrButtons.cs" />
+    <Compile Include="VrSettings.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

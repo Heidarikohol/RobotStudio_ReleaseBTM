@@ -215,3 +215,16 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 ### Step 28: Deployed
 - RobotStudio was closed by the user at 11:25; v1 1.1.0 built into `bin\Debug` (0 warnings, 0 errors). `VrButtons` / `DomeVrHandler` verified in the DLL. v2 2.1.0 is in `RobotStudio_PauseResume\bin\Debug`.
 - **Next:** user tests V1–V7 in the Quest 3 ([VR.md](VR.md)).
+
+### Step 29: VR confirmed working; adjustable distances
+- User: "awesome it is working, just make a threshold so I can fix the distance to the button later".
+- New `VrSettings.cs` (both add-ins, no VR API dependency): touch distance (default 5 cm) and laser distance
+  (default 3.5 cm), held in a volatile immutable object (the VR handler reads them every frame), clamped 0.5–50 cm,
+  saved per user in `%APPDATA%\RobotControlAddin\settings.ini` (hand-editable; shared by v1 and v2).
+- Ribbon: new **VR** group with two `CommandBarComboBox` dropdowns (*Touch distance*, *Laser distance*). The saved
+  value is always one of the choices; changes apply immediately and are confirmed in the Output window. Checked
+  `CommandBarCustomControl` (hosted WinForms control) as an alternative, but chose the native combo box because the
+  ribbon can't be previewed here.
+- `VrButtons.cs` uses the settings; the near-miss hint now shows one decimal and points to the VR group.
+- Builds: v1 (scratch) and v2 (`bin\Debug`) **0 warnings, 0 errors**. A watcher deploys v1 once RobotStudio closes.
+- Docs: [VR.md](VR.md) "Adjusting the distances", USER_GUIDE ribbon table, CHANGELOG, README.

@@ -13,6 +13,8 @@ How to use the add-in day to day. For installation see [SETUP.md](SETUP.md).
 | Robot Buttons | **Set Lock Button** | Next click on the robot places the red Lock dome there | A station is open |
 | Robot Buttons | **Set Release Button** | Next click on the robot places the green Release dome there | A station is open |
 | Robot Buttons | **Remove Buttons** | Deletes both domes (save the station afterwards) | Domes exist |
+| VR | **Touch distance** (dropdown) | How close a VR controller must be to a dome to press it with GRIP ([VR.md](VR.md)) | Always |
+| VR | **Laser distance** (dropdown) | How close the VR laser dot must be to a dome to press it with GRIP / TRIGGER | Always |
 
 The domes on the robot work exactly like the two Motion Control buttons: **red dome = Lock**,
 **green dome = Release**. They follow the robot, so you can click them while it moves.
