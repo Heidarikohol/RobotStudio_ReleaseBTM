@@ -91,7 +91,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 41 | Never colour the arm, only the ring; ring remembered per robot model (red from the start) | ✅ |
 | 42 | Ring colours from the Windows colour palette (*Ring Colors* group, saved per user) | ✅ |
 | 43 | Ring Left / Right / Forward / Back (besides Up / Down) | ✅ |
-| 44 | Build: v2 2.3.0 built; v1 1.3.0 waits for RobotStudio to be closed | 🔄 |
+| 44 | Build and deploy v1 1.3.0 + v2 2.3.0 (0 warnings, 0 errors) | ✅ |
 | 45 | Test T24–T30 in [TESTING.md](docs/TESTING.md) | 🙋 |
 
 ## Source layout

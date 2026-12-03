@@ -272,3 +272,5 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
   Reset Colors).
 - Builds: v1 compiled (scratch) and v2 2.3.0 built into `bin\Debug`, **0 warnings, 0 errors**. RobotStudio was open with
   v1, so a watcher deploys v1 1.3.0 once RobotStudio closes.
+
+- Deployed: RobotStudio closed at 12:06; v1 1.3.0 built into `bin\Debug` (0 warnings, 0 errors). **Next:** user tests T24–T30.
