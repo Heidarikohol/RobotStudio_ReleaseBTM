@@ -22,10 +22,28 @@ namespace RobotStudio_ReleaseBTM
                 CreateRibbon();
                 _motionLock.Initialize();
                 _robotButtons.Initialize();
+                StartVrSupport();
             }
             catch (Exception ex)
             {
                 AddinUtil.Log("Robot Control add-in failed to start: " + ex.Message, LogMessageSeverity.Error);
+            }
+        }
+
+        /// <summary>
+        /// VR uses RobotStudio's undocumented VR API. If this RobotStudio version lacks it, loading VrButtons
+        /// throws here and only the VR buttons are disabled.
+        /// </summary>
+        private static void StartVrSupport()
+        {
+            try
+            {
+                VrButtons.Initialize(_robotButtons);
+            }
+            catch (Exception ex)
+            {
+                AddinUtil.Log("VR robot buttons are not available in this RobotStudio version (" + ex.GetType().Name +
+                              "). Everything else works normally.", LogMessageSeverity.Warning);
             }
         }
 

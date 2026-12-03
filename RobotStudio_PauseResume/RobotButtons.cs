@@ -16,6 +16,19 @@ namespace RobotStudio_PauseResume
         Release,
     }
 
+    /// <summary>Immutable dome position (station coordinates, metres), safe to share across threads.</summary>
+    internal sealed class DomeInfo
+    {
+        public DomeInfo(RobotButtonKind kind, Vector3 position)
+        {
+            Kind = kind;
+            Position = position;
+        }
+
+        public RobotButtonKind Kind { get; private set; }
+        public Vector3 Position { get; private set; }
+    }
+
     /// <summary>
     /// Clickable Lock / Release buttons on the robot itself, in the 3D view.
     ///
@@ -48,6 +61,7 @@ namespace RobotStudio_PauseResume
 
         private Station _station;
         private RobotButtonKind? _placing;
+        private volatile DomeInfo[] _snapshot = new DomeInfo[0]; // read by the VR handler on any thread
 
         public RobotButtons(MotionLock motionLock)
         {
@@ -57,6 +71,40 @@ namespace RobotStudio_PauseResume
         public RobotButtonKind? Placing { get { return _placing; } }
         public bool HasStation { get { return _station != null; } }
         public bool HasButtons { get { return _hotspots.Count > 0; } }
+
+        /// <summary>Thread-safe snapshot of the dome positions (station coordinates, metres), used by VR.</summary>
+        public DomeInfo[] DomeSnapshot { get { return _snapshot; } }
+
+        /// <summary>Presses a robot button (3D click or VR controller). Safe to call from any thread.</summary>
+        public void Press(RobotButtonKind kind, string source)
+        {
+            AddinUtil.RunOnMain(() =>
+            {
+                AddinUtil.Log(Text(kind) + " button on the robot pressed (" + source + ").");
+                if (kind == RobotButtonKind.Lock) _motionLock.RequestLock();
+                else _motionLock.RequestRelease();
+            });
+        }
+
+        /// <summary>Highlights a dome while a VR controller touches it. Safe to call from any thread.</summary>
+        public void SetHover(RobotButtonKind kind, bool hover)
+        {
+            AddinUtil.RunOnMain(() =>
+            {
+                Hotspot hotspot;
+                if (!_hotspots.TryGetValue(kind, out hotspot)) return;
+                foreach (TemporaryGraphic marker in hotspot.Markers.Values)
+                {
+                    if (!marker.IsDeleted) marker.Highlight(hover, Color.Yellow);
+                }
+            });
+        }
+
+        /// <summary>Draws the domes in 3D views opened after start-up (e.g. the VR view).</summary>
+        public void RefreshViews()
+        {
+            AddinUtil.RunOnMain(HookGraphicControls);
+        }
 
         public void Initialize()
         {
@@ -106,6 +154,7 @@ namespace RobotStudio_PauseResume
 
             _hotspots.Clear();
             UnwatchRobots();
+            RefreshSnapshot();
             AddinUtil.Log("Robot buttons removed. Save the station to keep this change.");
         }
 
@@ -138,6 +187,7 @@ namespace RobotStudio_PauseResume
             foreach (Hotspot hotspot in _hotspots.Values) RemoveMarkers(hotspot);
             _hotspots.Clear();
             UnwatchRobots();
+            RefreshSnapshot();
             _station = null;
         }
 
@@ -189,16 +239,7 @@ namespace RobotStudio_PauseResume
                 if (!hit.HasValue) return;
 
                 e.CancelSelection = true; // don't also select the robot
-                if (hit.Value == RobotButtonKind.Lock)
-                {
-                    AddinUtil.Log("LOCK button on the robot clicked.");
-                    _motionLock.RequestLock();
-                }
-                else
-                {
-                    AddinUtil.Log("RELEASE button on the robot clicked.");
-                    _motionLock.RequestRelease();
-                }
+                Press(hit.Value, "3D view click");
             }
             catch (Exception ex)
             {
@@ -263,6 +304,7 @@ namespace RobotStudio_PauseResume
             WatchRobot(robot);
             foreach (GraphicControl control in _controls) DrawMarker(hotspot, control);
 
+            RefreshSnapshot();
             bool saved = SaveAttribute(hotspot);
             EndPlacement();
 
@@ -417,6 +459,14 @@ namespace RobotStudio_PauseResume
                     if (!marker.IsDeleted) marker.Matrix = pose;
                 }
             }
+
+            RefreshSnapshot();
+        }
+
+        /// <summary>Publishes the current dome positions for the VR handler (GUI thread).</summary>
+        private void RefreshSnapshot()
+        {
+            _snapshot = _hotspots.Values.Select(h => new DomeInfo(h.Kind, h.WorldPoint)).ToArray();
         }
 
         // ------------------------------------------------------------------ persistence (station attributes)
@@ -499,6 +549,7 @@ namespace RobotStudio_PauseResume
                 foreach (GraphicControl control in _controls) DrawMarker(hotspot, control);
             }
 
+            RefreshSnapshot();
             if (_hotspots.Count > 0)
                 AddinUtil.Log("Robot buttons restored: " + string.Join(", ", _hotspots.Keys.Select(Text)) + ".");
         }

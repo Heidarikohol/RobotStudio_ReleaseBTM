@@ -24,6 +24,7 @@ Install **one** at a time: `.\tools\Install-Addin.ps1 -Addin ReleaseBTM` or `-Ad
 | **[docs/SETUP.md](docs/SETUP.md)** | **Step-by-step: new computer setup, install, connecting to RobotStudio, programming the robot and the add-in** |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Daily use: ribbon buttons, robot domes, colors, every Output message, FAQ |
 | **[docs/PAUSE_RESUME.md](docs/PAUSE_RESUME.md)** | **v2 add-in: Lock pauses and remembers, Release continues; switching v1/v2; tests** |
+| **[docs/VR.md](docs/VR.md)** | **Press the robot buttons in VR (Quest 3): touch + grip or laser + grip/trigger; VR tests** |
 | [CHANGELOG.md](CHANGELOG.md) | Versions and what changed |
 | [docs/TESTING.md](docs/TESTING.md) | Manual test checklist with expected Output messages |
 | [docs/DESIGN.md](docs/DESIGN.md) | Root-cause analysis, verified SDK APIs, architecture, limitations |
@@ -75,7 +76,11 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 26 | v2: Release continues (`Simulator.ResumeAsync` / `Rapid.Start(Regain)`); compiled with 0 warnings, 0 errors | ✅ |
 | 27 | Install script `-Addin ReleaseBTM\|PauseResume` (one at a time), v2 docs | ✅ |
 | 28 | Switch to v2 (Administrator: `.\tools\Install-Addin.ps1 -Addin PauseResume`) and run tests R1–R9 | 🙋 |
-| 29 | **VR**: press the domes with the VR controller (laser click, or proximity + grip): plan in [docs/VR_PLAN.md](docs/VR_PLAN.md) | 🔄 planned, not started |
+| 29 | **VR** research: RobotStudio's built-in VR API found (`VrEnvironment`, `VrUpdateHandler`, `VrPicker`): [docs/VR_PLAN.md](docs/VR_PLAN.md) | ✅ |
+| 30 | VR buttons in both add-ins: touch + grip, laser + grip/trigger, haptics (`VrButtons.cs`); 0 warnings, 0 errors | ✅ |
+| 31 | VR docs and tests V1–V7: [docs/VR.md](docs/VR.md) | ✅ |
+| 32 | Deploy v1 with VR into `bin\Debug`: waiting for RobotStudio to be closed (v2 already built) | 🔄 |
+| 33 | Test in the Quest 3 (V1–V7) | 🙋 |
 
 ## Source layout
 
@@ -85,6 +90,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | `MotionLock.cs` | Default-locked state machine, `Simulator.Starting` gate, station lifecycle, red/orange highlight |
 | `ControllerLink.cs` | Long-lived, non-blocking PC SDK connection per station virtual controller + RAPID watchdog |
 | `RobotButtons.cs` | Clickable Lock / Release domes on the robot (3D picking, saved in the station) |
+| `VrButtons.cs` | VR: press the domes with the VR controllers (RobotStudio's built-in VR API) |
 | `AddinUtil.cs` | GUI-thread helpers and Output-window logging |
 | `tools/Install-Addin.ps1` | Installs v1 or v2 (one at a time) / removes the add-in manifest |
 | `RobotStudio_PauseResume/` | **v2** add-in: same structure; `MotionLock.cs` and `ControllerLink.cs` implement pause / continue |

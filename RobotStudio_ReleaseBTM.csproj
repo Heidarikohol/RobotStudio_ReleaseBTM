@@ -77,6 +77,12 @@
       <HintPath>$(MSBuildProgramFiles32)\ABB\SDK\RobotStudio 2025 SDK\ABB.Robotics.RobotStudio.UI.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <!-- RobotStudio's VR picking (VrPicker). Not in the SDK folder: comes with RobotStudio itself. -->
+    <Reference Include="RobotStudio.Services.Graphics">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>$(MSBuildProgramFiles32)\ABB\RobotStudio 2025\Bin\RobotStudio.Services.Graphics.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
@@ -90,6 +96,7 @@
     <Compile Include="ControllerLink.cs" />
     <Compile Include="MotionLock.cs" />
     <Compile Include="RobotButtons.cs" />
+    <Compile Include="VrButtons.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 / v2.1.0 (in testing): 2026-12-03 (VR buttons)
+
+### Added (both add-ins)
+- Press the robot domes with the **VR controllers** while RobotStudio VR runs (ABB Education Tools *Activate VR*,
+  Meta Quest 3): **touch + GRIP** (pointer tip within 5 cm; the dome lights yellow and the controller ticks) or
+  **laser + GRIP/TRIGGER** (laser hit within 3.5 cm). Haptic feedback, 0.6 s debounce, press consumed so other VR
+  modes ignore it. See [docs/VR.md](docs/VR.md).
+- Uses RobotStudio's built-in VR API (`RobotStudio.API.Internal`, as ABB Education Tools does); if it's missing,
+  only VR buttons are disabled.
+- New project reference: `RobotStudio 2025\Bin\RobotStudio.Services.Graphics.dll` (`VrPicker`).
+
 ## v2.0.0 (in testing): 2026-12-01 (Robot Pause/Resume, separate add-in)
 
 New add-in in `RobotStudio_PauseResume/`; v1 is unchanged. See [docs/PAUSE_RESUME.md](docs/PAUSE_RESUME.md).

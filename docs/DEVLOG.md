@@ -177,3 +177,37 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
   until the user switches.
 - Docs: [PAUSE_RESUME.md](PAUSE_RESUME.md) (comparison, switching, behaviour table, tests R1–R9, APIs, limitations),
   CHANGELOG v2.0.0 (in testing), README, SETUP.
+
+### Step 25: VR plan saved before shutdown
+- [VR_PLAN.md](VR_PLAN.md) and the `Screenshots/` folder (Education Tools `.rspak`, its PDF, screenshot) were pushed.
+
+---
+
+## 2026-12-03: Session 2 (VR buttons)
+
+### Step 26: Research
+- Headset: **Meta Quest 3** (Quest Link; `OVRServer_x64` running). RobotStudio was running with v1 loaded.
+- Extracted a copy of `ABB.RobotStudio.Edu-1.1.7.rspak` into a scratch folder (read-only inspection, nothing executed).
+  `RsEducationTools.dll` has no OpenVR code: it uses **RobotStudio's built-in VR** via `RobotStudio.API.Internal` in
+  `ABB.Robotics.RobotStudio.Stations.dll`.
+- Wrote small read-only reflection / IL-scan tools (in the session scratchpad, not in the repo) because PowerShell's
+  assembly-resolve handler overflows the stack. Found: `VrEnvironment` (static `Session`, `SessionStarted/Ended`),
+  `VrUpdateHandler` (abstract; `Update`, `Priority` public, `AlwaysUpdate` protected), `VrUpdateArgs.Handled`,
+  `VrControllerUpdateArgs.PressEvent(VrHandControllerButton.Grip)`, `VrHandController.PointerTransform` /
+  `HapticFeedback`, `VrPicker.PickNearest(session, controller)` → `PickData.rawPos/selectedObject`.
+- IL scan: `VrSession.OnTrackingDataUpdated` orders handlers with `OrderBy(Priority)` (lowest first) and checks
+  `Handled` / `AlwaysUpdate`; Education Tools uses haptic strengths 1–4, grip = button 1, and moves objects with
+  `PointerTransform` (so it is in station coordinates).
+
+### Step 27: Implementation (both add-ins)
+- `RobotButtons.cs`: thread-safe `DomeSnapshot` (refreshed whenever domes move or change), `Press(kind, source)`
+  (also used by the 3D click now), `SetHover(kind, on)` (yellow highlight), `RefreshViews()`.
+- New `VrButtons.cs`: hooks `VrEnvironment.SessionStarted/Ended`; adds `DomeVrHandler` (`AlwaysUpdate = true`,
+  `Priority = -1000`). Per frame: touch distance → yellow hover + haptic tick; on GRIP press near a dome, or
+  GRIP/TRIGGER press with the laser (`VrPicker`) hitting within 3.5 cm → `Press`, `Handled = true`, haptic 3,
+  0.6 s debounce. Grip near (≤ 50 cm) but missed → rate-limited hint with the distance.
+- `Class1.cs`: `StartVrSupport()` in try/catch, so a RobotStudio without this API only loses VR buttons.
+- `.csproj`: reference `RobotStudio 2025\Bin\RobotStudio.Services.Graphics.dll` (Private=False) + `VrButtons.cs`.
+- Builds: v1 → scratch folder (RobotStudio had v1 loaded), **0 warnings, 0 errors**; v2 → its `bin\Debug`,
+  **0 warnings, 0 errors**. A background watcher rebuilds v1 into `bin\Debug` once RobotStudio closes.
+- Docs: [VR.md](VR.md) (how to use, notes, tests V1–V7), VR_PLAN findings, CHANGELOG v1.1.0/v2.1.0, README.
