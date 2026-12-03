@@ -1,7 +1,33 @@
 # VR plan: press the Lock / Release domes with a VR controller
 
-Status: **planning only. No code has been written yet.** Saved on 2026-12-01 before the PC was shut down; continue from
-"Next session" below.
+Status (2026-12-03): **research done, implementing.** Headset: **Meta Quest 3** (Touch Plus controllers, through
+Quest Link). The findings below replace the guesses in the original plan.
+
+## Findings (2026-12-03): how RobotStudio VR works
+
+ABB Education Tools (`RsEducationTools.dll`, inspected read-only) contains **no** OpenVR code of its own. It drives
+**RobotStudio's built-in VR**, through a public-but-undocumented API in `ABB.Robotics.RobotStudio.Stations.dll`
+(namespace `RobotStudio.API.Internal`). Our add-ins already reference that DLL.
+
+| Need | API found (RobotStudio 2025.5) |
+|------|--------------------------------|
+| Know when VR starts or stops | `VrEnvironment` (static): `Session`, events `SessionStarted` / `SessionEnded` |
+| Get a callback every VR frame | Subclass `VrUpdateHandler` (abstract, protected ctor), override `Update(VrUpdateArgs)`, add it to `session.UpdateHandlers`. Set `AlwaysUpdate = true` (as Education Tools does) so it runs alongside other VR modes. |
+| Handler order | `VrSession.OnTrackingDataUpdated` calls handlers `OrderBy(Priority)` (**lowest first**) and checks `args.Handled`. A low priority runs before Education Tools; set `Handled = true` when a dome consumes the press. |
+| Controllers | `session.LeftController` / `RightController` → `VrHandController`: `PointerTransform` (station coordinates; Education Tools moves objects with it), `Available`, `IsLeft/IsRight`, `HapticFeedback(strength)` (Education Tools uses 1–4) |
+| Buttons | `args.Left` / `args.Right` (`VrControllerUpdateArgs`): `PressEvent(VrHandControllerButton.Grip)` → `Pressed/Released`, `IsPressed(...)`. Buttons: `Trigger, Grip, TouchPad, Joystick, Button1, Button2, Menu`. Controller type `OculusTouchV2` = Quest Touch. |
+| Laser pointer hit point | `RobotStudio.Services.Graphics.VR.VrPicker.PickNearest(session, controller)` → `PickData.rawPos` / `selectedObject` (RobotStudio does the ray math). Lives in RobotStudio's `Bin\RobotStudio.Services.Graphics.dll`, which Education Tools also references. |
+
+**Design chosen:**
+- **Touch + grip**: controller pointer tip within **5 cm** of a dome → light haptic tick and the dome highlights; squeeze **grip** → press.
+- **Laser + grip or trigger**: laser hit point within **3.5 cm** of a dome → squeeze **grip** or pull the **trigger** → press.
+- A press calls the same Lock / Release as the ribbon (both add-ins), with a strong haptic pulse and a 0.6 s debounce.
+- The internal API might not exist in another RobotStudio version. All VR code is isolated, so if it fails to load,
+  the add-in still works on the desktop and just logs that VR buttons are unavailable.
+
+---
+
+## Original plan (2026-12-01)
 
 ## Goal (user's words)
 "I have a plugin that turns my robot into VR and I want to press that button in VR with the VR controller …
