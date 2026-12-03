@@ -211,3 +211,7 @@ Newest entries at the bottom. Each entry says what was done, what was found, and
 - Builds: v1 → scratch folder (RobotStudio had v1 loaded), **0 warnings, 0 errors**; v2 → its `bin\Debug`,
   **0 warnings, 0 errors**. A background watcher rebuilds v1 into `bin\Debug` once RobotStudio closes.
 - Docs: [VR.md](VR.md) (how to use, notes, tests V1–V7), VR_PLAN findings, CHANGELOG v1.1.0/v2.1.0, README.
+
+### Step 28: Deployed
+- RobotStudio was closed by the user at 11:25; v1 1.1.0 built into `bin\Debug` (0 warnings, 0 errors). `VrButtons` / `DomeVrHandler` verified in the DLL. v2 2.1.0 is in `RobotStudio_PauseResume\bin\Debug`.
+- **Next:** user tests V1–V7 in the Quest 3 ([VR.md](VR.md)).

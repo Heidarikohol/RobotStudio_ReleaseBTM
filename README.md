@@ -79,7 +79,7 @@ Legend: ✅ done · 🔄 in progress · ⬜ to do · 🙋 needs you (manual step
 | 29 | **VR** research: RobotStudio's built-in VR API found (`VrEnvironment`, `VrUpdateHandler`, `VrPicker`): [docs/VR_PLAN.md](docs/VR_PLAN.md) | ✅ |
 | 30 | VR buttons in both add-ins: touch + grip, laser + grip/trigger, haptics (`VrButtons.cs`); 0 warnings, 0 errors | ✅ |
 | 31 | VR docs and tests V1–V7: [docs/VR.md](docs/VR.md) | ✅ |
-| 32 | Deploy v1 with VR into `bin\Debug`: waiting for RobotStudio to be closed (v2 already built) | 🔄 |
+| 32 | Deploy v1 (1.1.0) and v2 (2.1.0) with VR into their `bin\Debug` folders | ✅ |
 | 33 | Test in the Quest 3 (V1–V7) | 🙋 |
 
 ## Source layout
